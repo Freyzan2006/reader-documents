@@ -34,6 +34,7 @@ abstract final class AppIcons {
   static const history = LucideIcons.history;
   static const house = LucideIcons.house;
   static const lamp = LucideIcons.lamp;
+  static const library = LucideIcons.libraryBig;
   static const languages = LucideIcons.languages;
   static const layoutGrid = LucideIcons.layoutGrid;
   static const list = LucideIcons.list;

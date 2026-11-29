@@ -15,7 +15,7 @@ abstract final class SharedDocumentIntake {
   static bool _handling = false;
   static String? _lastHandledPath;
 
-  static Future<void> checkInitial(
+  static Future<bool> checkInitial(
     BuildContext context,
     WidgetRef ref, {
     required VoidCallback onBeforeNavigate,
@@ -23,8 +23,8 @@ abstract final class SharedDocumentIntake {
   }) async {
     final media = await ReceiveSharingIntent.instance.getInitialMedia();
     unawaited(ReceiveSharingIntent.instance.reset());
-    if (!context.mounted) return;
-    await _handleAll(
+    if (!context.mounted) return false;
+    return _handleAll(
       context,
       ref,
       media,
@@ -38,10 +38,10 @@ abstract final class SharedDocumentIntake {
     WidgetRef ref,
   ) => ReceiveSharingIntent.instance.getMediaStream().listen((media) {
     if (!context.mounted) return;
-    _handleAll(context, ref, media, onBeforeNavigate: () {});
+    unawaited(_handleAll(context, ref, media, onBeforeNavigate: () {}));
   });
 
-  static Future<void> _handleAll(
+  static Future<bool> _handleAll(
     BuildContext context,
     WidgetRef ref,
     List<SharedMediaFile> media, {
@@ -56,7 +56,7 @@ abstract final class SharedDocumentIntake {
         continue;
       }
       if (_handling || item.path == _lastHandledPath) continue;
-      if (!context.mounted) return;
+      if (!context.mounted) return false;
 
       _handling = true;
       _lastHandledPath = item.path;
@@ -65,18 +65,20 @@ abstract final class SharedDocumentIntake {
         final file = await ref
             .read(documentsProvider.notifier)
             .import(item.path);
-        if (!context.mounted) return;
+        if (!context.mounted) return false;
 
         onBeforeNavigate();
         await WidgetsBinding.instance.endOfFrame;
-        if (!context.mounted) return;
+        if (!context.mounted) return false;
 
         await Navigator.of(context).push(
           AppPageRoute(builder: (context) => DocumentViewerScreen(file: file)),
         );
+        return true;
       } finally {
         _handling = false;
       }
     }
+    return false;
   }
 }

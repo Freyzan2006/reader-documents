@@ -1,0 +1,55 @@
+{
+  "libraryTitle": "Library",
+  "librarySummary": "Free books from {sources}",
+  "@librarySummary": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchHint": "Search free books…",
+  "libraryIntroTitle": "Find a book",
+  "libraryIntroBody": "Public-domain and openly licensed books and papers in PDF, DjVu and DOCX. Downloads are added to Documents.",
+  "libraryNoResults": "Nothing found",
+  "libraryNoResultsBody": "Try other words or turn off some filters.",
+  "librarySearchError": "Could not search the library",
+  "libraryOffline": "Check your internet connection and try again.",
+  "libraryPartialError": "{sources} did not respond — results may be incomplete",
+  "@libraryPartialError": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryLoadMoreError": "Could not load more results",
+  "libraryFilesTitle": "Download",
+  "libraryFilesEmpty": "No PDF, DjVu or DOCX files to download",
+  "libraryFilesError": "Could not load the file list",
+  "libraryDownload": "Download",
+  "libraryCancelDownload": "Cancel download",
+  "libraryOpen": "Open",
+  "libraryDownloaded": "Added to Documents",
+  "libraryDownloadFailed": "Download failed",
+  "libraryInvalidFile": "The file is damaged or unavailable",
+  "libraryUnknownSize": "size unknown",
+  "libraryDjvuNotice": "DjVu files are saved to Documents; their viewer is coming soon.",
+  "libraryFiltersSources": "Sources",
+  "libraryLoadMore": "Show more",
+  "libraryDownloadsTitle": "Downloads",
+  "libraryDownloading": "downloading…",
+  "libraryDownloadStarted": "Download started",
+  "libraryDownloadStartedBody": "Keep using the app — progress is shown in the header.",
+  "libraryDownloadsShow": "Show",
+  "libraryDownloadsActive": "{count, plural, =1{1 download in progress} other{{count} downloads in progress}}",
+  "@libraryDownloadsActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryClearFinished": "Clear finished",
+  "libraryDownloadsEmpty": "No downloads"
+}

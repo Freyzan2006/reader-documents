@@ -38,6 +38,7 @@
   "favoriteSelected": "Add to favorites",
   "unfavoriteSelected": "Remove from favorites",
   "shareSelected": "Share",
+  "resetProgressAction": "Reset progress",
   "deleteSelected": "Delete",
   "deleteSelectedTitle": "Delete {count} documents?",
   "@deleteSelectedTitle": {
@@ -60,6 +61,15 @@
   "gestureHintSwipe": "Swipe right to add to favorites",
   "favoritesRemovedCount": "Removed {count} from favorites",
   "@favoritesRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingProgressReset": "Reading progress reset",
+  "readingProgressResetCount": "Reading progress reset for {count} documents",
+  "@readingProgressResetCount": {
     "placeholders": {
       "count": {
         "type": "int"

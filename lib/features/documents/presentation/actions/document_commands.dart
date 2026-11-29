@@ -176,6 +176,44 @@ abstract final class DocumentCommands {
     );
   }
 
+  static Future<void> resetProgress(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentFile file,
+  ) => resetProgressMany(context, ref, [file.path]);
+
+  static Future<void> resetProgressMany(
+    BuildContext context,
+    WidgetRef ref,
+    Iterable<String> paths,
+  ) async {
+    final list = paths.toSet().toList();
+    if (list.isEmpty) return;
+
+    final pages = ref.read(readingProgressRepositoryProvider);
+    final offsets = ref.read(readingOffsetRepositoryProvider);
+    for (final path in list) {
+      await pages.clear(path);
+      await offsets.clear(path);
+      ref
+        ..invalidate(lastReadingProgressPageProvider(path))
+        ..invalidate(lastReadingOffsetProvider(path))
+        ..invalidate(readingFractionProvider(path));
+    }
+    if (!context.mounted) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    AppToast.show(
+      context: context,
+      icon: AppIcons.rotateCw,
+      title: Text(
+        list.length == 1
+            ? l10n.readingProgressReset
+            : l10n.readingProgressResetCount(list.length),
+      ),
+    );
+  }
+
   static Future<bool> confirmDeleteMany(BuildContext context, int count) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await AppDialog.show<bool>(

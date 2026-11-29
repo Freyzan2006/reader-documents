@@ -87,6 +87,15 @@ class DocumentSelectionActionBar extends ConsumerWidget {
           onPressed: () => DocumentSharing.shareMany(files),
         ),
         AppSelectionAction(
+          label: l10n.resetProgressAction,
+          icon: AppIcons.rotateCw,
+          onPressed: () => DocumentCommands.resetProgressMany(
+            context,
+            ref,
+            files.map((file) => file.path),
+          ),
+        ),
+        AppSelectionAction(
           label: l10n.deleteSelected,
           icon: AppIcons.trash2,
           destructive: true,

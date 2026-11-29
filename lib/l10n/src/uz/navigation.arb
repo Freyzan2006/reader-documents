@@ -1,6 +1,7 @@
 {
   "navHome": "Bosh sahifa",
   "navDocuments": "Hujjatlar",
+  "navLibrary": "Kutubxona",
   "navSettings": "Sozlamalar",
   "menuRecentTitle": "Yaqindagilar",
   "menuDocumentsCount": "{count, plural, =0{Hujjatlar yo'q} other{{count} ta hujjat}}",

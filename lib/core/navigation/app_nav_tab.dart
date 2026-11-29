@@ -2,10 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/presentation/list/documents_screen.dart';
 import 'package:reader_documents/features/home/presentation/home_screen.dart';
+import 'package:reader_documents/features/library/presentation/library_screen.dart';
 import 'package:reader_documents/features/settings/presentation/settings_screen.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
-enum AppNavDestination { home, documents, settings }
+enum AppNavDestination { home, documents, library, settings }
 
 class AppNavTab {
   const AppNavTab({
@@ -35,7 +36,12 @@ abstract final class AppNavTabs {
       label: l10n.navDocuments,
       screen: const DocumentsScreen(),
     ),
-
+    AppNavTab(
+      destination: AppNavDestination.library,
+      icon: AppIcons.library,
+      label: l10n.navLibrary,
+      screen: const LibraryScreen(),
+    ),
     AppNavTab(
       destination: AppNavDestination.settings,
       icon: AppIcons.settings,

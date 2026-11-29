@@ -96,6 +96,7 @@ void main() {
       'documents',
       'tags',
       'pdfview',
+      'library',
       'settings',
     ],
     sourceDir: 'lib/l10n/src',

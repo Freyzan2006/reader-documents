@@ -137,6 +137,17 @@ class _DocumentCardMenuView extends ConsumerWidget {
                         closeAnd(() async => DocumentSharing.share(file)),
                   ),
                   AppListItem(
+                    title: l10n.resetProgressAction,
+                    leading: AppIcons.rotateCw,
+                    onTap: () => closeAnd(
+                      () async => DocumentCommands.resetProgress(
+                        actionContext,
+                        ref,
+                        file,
+                      ),
+                    ),
+                  ),
+                  AppListItem(
                     title: l10n.delete,
                     leading: AppIcons.trash,
                     destructive: true,

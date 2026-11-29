@@ -51,6 +51,53 @@ Synthetic OOXML fixtures live in `test/fixtures/docx`. Regenerate them with:
 dart run tool/generate_docx_fixtures.dart
 ```
 
+## Library (online books)
+
+The Library tab searches free, legal books and downloads them into
+Documents. There is no backend, no account and no API key. Every source is a
+public API:
+
+| API | Content | Formats |
+|---|---|---|
+| [Internet Archive](https://archive.org/developers/) (`advancedsearch.php`, `metadata/{id}`) | public-domain / openly licensed texts, many in Russian | PDF, DjVu, DOCX |
+| [arXiv](https://info.arxiv.org/help/api/) (`export.arxiv.org/api/query`) | open-access papers | PDF |
+
+Lending-only Internet Archive items (`access-restricted-item`) are excluded.
+arXiv requests are spaced 3 s apart, as arXiv asks.
+
+The layers depend on abstractions only:
+
+- `NetworkClient` (`data/network/`) is the transport. `DioNetworkClient` is
+  the only implementation and the only file that imports `dio`.
+- `LibraryApi` (`data/api/`) is one source of books, for example
+  `InternetArchiveLibraryApi` or `ArxivLibraryApi`. Sources talk to
+  `NetworkClient` only.
+- `LibraryRepository` (`data/repositories/`) is the single entry point the
+  app uses. `AggregatedLibraryRepository` fans a query out to every matching
+  API, interleaves the results, tolerates a failing API, and downloads and
+  verifies files by their magic bytes.
+
+- `CachedLibraryRepository` decorates it with an in-memory TTL cache
+  (`TtlMemoryCache`, `core/storage/memory_cache.dart`): search pages for
+  10 min and file lists for 30 min. Least recently used entries are evicted
+  first, identical requests in flight share one call, and partial results
+  and errors are never cached. Settings → Clear cache empties it as well
+  (`memoryCachesProvider`).
+
+Concrete classes are chosen only in `application/library_providers.dart`.
+To add a source, write a `LibraryApi` and append it to
+`libraryApisProvider`. `library_boundaries_test.dart` keeps the layers
+honest.
+
+Downloads run in the background in `LibraryDownloadsNotifier`, which lives
+app-wide. The shell header shows a progress ring on every tab, the Library
+tab gets a counter badge, and toasts report start, completion (with Open)
+and failure (with Retry). Files are downloaded to the temporary directory,
+checked, then imported under the book's title. An existing document with the
+same name is kept and the new one becomes `name (2).ext`. Covers follow the
+Appearance → Document previews and Graphics settings; when previews are off,
+covers are not fetched.
+
 ## Development checks
 
 Git hooks are managed by [lefthook](https://lefthook.dev/) through the

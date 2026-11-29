@@ -46,6 +46,7 @@ dependencies:
   path: ^1.9.1
   shared_preferences: ^2.5.3
   receive_sharing_intent: ^1.8.1
+  quick_actions: ^1.1.1
   url_launcher: ^6.3.2
   simple_icons: ^16.23.0
   package_info_plus: ^10.2.1
@@ -55,6 +56,9 @@ dependencies:
   archive: ^4.3.0
   xml: ^7.0.1
   lucide_icons_flutter: ^4.0.5
+  # Network access for the book catalog only — kept behind
+  # lib/features/catalog/data/http/ (see library_boundaries_test.dart).
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

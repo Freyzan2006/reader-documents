@@ -22,6 +22,8 @@
   "aboutFreeBody": "Barcha imkoniyatlar darhol ochiq — obunalar va pullik versiyalarsiz.",
   "aboutFormatsTitle": "Barcha formatlar bitta ilovada",
   "aboutFormatsBody": "PDF va DOCX bitta joyda. Vaqt o'tishi bilan formatlar ko'payadi.",
+  "aboutPerformanceTitle": "Tez ishlash",
+  "aboutPerformanceBody": "Biz uchun tezlik muhim: hujjatni ochishdan sahifani aylantirishgacha ilovani tezroq va silliqroq qilishga intilamiz.",
   "aboutVersion": "Versiya",
   "effectsSectionTitle": "Vizual effektlar",
   "effectsSectionHint": "Interfeys animatsiyalari va effektlari. «Unumdorlik» eski qurilmalarda ilovani tezroq va silliqroq qiladi.",
@@ -65,7 +67,7 @@
   "resetHintsAction": "Tiklash",
   "hintsResetToast": "Maslahatlar yana ko‘rsatiladi",
   "clearCacheTitle": "Keshni tozalash",
-  "clearCacheHint": "Hujjatlar prevyusi va vaqtinchalik fayllar",
+  "clearCacheHint": "Hujjatlar prevyusi, vaqtinchalik fayllar va Kutubxona qidiruv natijalari",
   "clearCacheAction": "Tozalash",
   "cacheClearedToast": "Kesh tozalandi · {size} bo'shatildi",
   "@cacheClearedToast": {
@@ -75,5 +77,6 @@
       }
     }
   },
-  "cacheAlreadyEmptyToast": "Kesh allaqachon bo'sh"
+  "cacheAlreadyEmptyToast": "Kesh allaqachon bo'sh",
+  "cacheClearedPlainToast": "Kesh tozalandi"
 }

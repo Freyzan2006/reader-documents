@@ -17,7 +17,7 @@ abstract final class AppDialog {
     Widget? body,
     List<Widget> actions = const [],
     bool barrierDismissible = true,
-    bool actionsWrap = true,
+    bool actionsWrap = false,
     int quarterTurns = 0,
     AppBarrierVariant? barrierVariant,
     String? dismissLabel,

@@ -14,8 +14,13 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     );
   }
 
-  Future<DocumentFile> import(String sourcePath) async {
-    final file = await ref.read(documentsRepositoryProvider).import(sourcePath);
+  Future<DocumentFile> import(
+    String sourcePath, {
+    bool uniqueName = false,
+  }) async {
+    final file = await ref
+        .read(documentsRepositoryProvider)
+        .import(sourcePath, uniqueName: uniqueName);
     await refresh();
     return file;
   }

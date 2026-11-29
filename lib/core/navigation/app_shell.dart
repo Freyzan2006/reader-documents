@@ -4,6 +4,8 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_aware_header.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_header.dart';
+import 'package:reader_documents/features/library/application/library_downloads_notifier.dart';
+import 'package:reader_documents/features/library/presentation/downloads/library_downloads_indicator.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import 'app_command_launcher.dart';
@@ -34,42 +36,53 @@ class _AppShellState extends ConsumerState<AppShell> {
       ref.read(documentSelectionProvider.notifier).clear();
     });
 
-    return AppScaffold(
-      contentKey: destination,
-      header: DocumentSelectionAwareHeader(
-        normal: AppHeader(
-          title: tabs[currentIndex].label,
-          collapsible: destination != AppNavDestination.home,
-          onMenuTap: () => AppSideMenu.show(context, ref),
-          menuLabel: l10n.menuTitle,
-          actionIcon: AppIcons.search,
-          actionLabel: l10n.homeQuickActionSearch,
-          onActionTap: () => AppCommandLauncher.show(context, ref),
+    final activeDownloads = ref.watch(activeLibraryDownloadsProvider);
+
+    return LibraryDownloadsListener(
+      child: AppScaffold(
+        contentKey: destination,
+        header: DocumentSelectionAwareHeader(
+          normal: AppHeader(
+            title: tabs[currentIndex].label,
+            collapsible: destination != AppNavDestination.home,
+            onMenuTap: () => AppSideMenu.show(context, ref),
+            menuLabel: l10n.menuTitle,
+            actions: const [LibraryDownloadsButton()],
+            actionIcon: AppIcons.search,
+            actionLabel: l10n.homeQuickActionSearch,
+            onActionTap: () => AppCommandLauncher.show(context, ref),
+          ),
         ),
-      ),
-      footer: DocumentSelectionAwareFooter(
-        normal: AppBottomNav(
-          currentIndex: currentIndex,
-          onChanged: (next) =>
-              ref.read(currentNavDestinationProvider.notifier).state =
-                  tabs[next].destination,
-          items: [
-            for (final tab in tabs)
-              AppBottomNavItem(icon: tab.icon, label: tab.label),
+        footer: DocumentSelectionAwareFooter(
+          normal: AppBottomNav(
+            currentIndex: currentIndex,
+            onChanged: (next) =>
+                ref.read(currentNavDestinationProvider.notifier).state =
+                    tabs[next].destination,
+            items: [
+              for (final tab in tabs)
+                AppBottomNavItem(
+                  icon: tab.icon,
+                  label: tab.label,
+                  badgeCount: tab.destination == AppNavDestination.library
+                      ? activeDownloads
+                      : null,
+                ),
+            ],
+          ),
+        ),
+        child: IndexedStack(
+          index: currentIndex,
+          children: [
+            for (final (tabIndex, tab) in tabs.indexed)
+              _LazyTab(
+                active: tabIndex == currentIndex,
+                child: _visitedTabs.contains(tabIndex)
+                    ? tab.screen
+                    : const SizedBox.shrink(),
+              ),
           ],
         ),
-      ),
-      child: IndexedStack(
-        index: currentIndex,
-        children: [
-          for (final (tabIndex, tab) in tabs.indexed)
-            _LazyTab(
-              active: tabIndex == currentIndex,
-              child: _visitedTabs.contains(tabIndex)
-                  ? tab.screen
-                  : const SizedBox.shrink(),
-            ),
-        ],
       ),
     );
   }

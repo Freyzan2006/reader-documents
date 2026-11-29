@@ -37,6 +37,8 @@ class _DocumentListScreen extends ConsumerWidget {
 Future<void> _pumpList(
   WidgetTester tester, {
   FakeFavoritesRepository? favorites,
+  FakeReadingProgressRepository? pages,
+  FakeReadingOffsetRepository? offsets,
 }) => pumpTestApp(
   tester,
   const _DocumentListScreen(),
@@ -44,6 +46,12 @@ Future<void> _pumpList(
     overrides: [
       favoritesRepositoryProvider.overrideWithValue(
         favorites ?? FakeFavoritesRepository(),
+      ),
+      readingProgressRepositoryProvider.overrideWithValue(
+        pages ?? FakeReadingProgressRepository(),
+      ),
+      readingOffsetRepositoryProvider.overrideWithValue(
+        offsets ?? FakeReadingOffsetRepository(),
       ),
     ],
     child: app,
@@ -138,4 +146,48 @@ void main() {
       expect(find.text('Added 2 to favorites'), findsOneWidget);
     },
   );
+
+  testWidgets('document menu resets progress for one file', (tester) async {
+    final pages = FakeReadingProgressRepository({'/docs/a.pdf': 7});
+    final offsets = FakeReadingOffsetRepository({'/docs/a.pdf': 0.5});
+    await _pumpList(tester, pages: pages, offsets: offsets);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(DocumentCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Details'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset progress').last);
+    await tester.pumpAndSettle();
+
+    expect(pages.values, isEmpty);
+    expect(offsets.values, isEmpty);
+    expect(find.text('Reading progress reset'), findsOneWidget);
+  });
+
+  testWidgets('selection resets progress for every selected file', (
+    tester,
+  ) async {
+    final pages = FakeReadingProgressRepository({
+      '/docs/a.pdf': 3,
+      '/docs/b.pdf': 9,
+    });
+    final offsets = FakeReadingOffsetRepository({
+      '/docs/a.pdf': 0.25,
+      '/docs/b.pdf': 0.75,
+    });
+    await _pumpList(tester, pages: pages, offsets: offsets);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(DocumentCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Select all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Reset progress'));
+    await tester.pumpAndSettle();
+
+    expect(pages.values, isEmpty);
+    expect(offsets.values, isEmpty);
+    expect(find.text('Reading progress reset for 2 documents'), findsOneWidget);
+  });
 }

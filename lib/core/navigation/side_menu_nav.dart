@@ -62,6 +62,11 @@ class SideMenuNav extends ConsumerWidget {
                 ),
         ),
         destination(
+          AppNavDestination.library,
+          AppIcons.library,
+          l10n.navLibrary,
+        ),
+        destination(
           AppNavDestination.settings,
           AppIcons.settings,
           l10n.navSettings,

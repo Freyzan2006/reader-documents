@@ -33,6 +33,12 @@ abstract final class NavigationCommands {
           value: documents?.toString(),
           onSelect: () => goTo(AppNavDestination.documents),
         ),
+      if (current != AppNavDestination.library)
+        AppCommandItem(
+          label: l10n.navLibrary,
+          icon: AppIcons.library,
+          onSelect: () => goTo(AppNavDestination.library),
+        ),
       AppCommandItem(
         label: l10n.homeFavoritesTitle,
         icon: AppIcons.star,

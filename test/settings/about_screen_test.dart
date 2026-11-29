@@ -45,11 +45,18 @@ void main() {
       'Privacy',
       'Completely free',
       'All formats in one app',
+      'Built for speed',
     ]) {
       expect(find.text(title), findsOneWidget);
     }
     expect(
       find.text('Your files are stored only on your device.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Speed matters to us: we aim to make the app faster and smoother, from opening a document to turning pages.',
+      ),
       findsOneWidget,
     );
   });

@@ -1,6 +1,7 @@
 {
   "navHome": "Главная",
   "navDocuments": "Документы",
+  "navLibrary": "Библиотека",
   "navSettings": "Настройки",
   "menuRecentTitle": "Недавние",
   "menuDocumentsCount": "{count, plural, =0{Нет документов} one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}",

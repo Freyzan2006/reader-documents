@@ -22,6 +22,8 @@
   "aboutFreeBody": "Все возможности доступны сразу — без подписок и платных версий.",
   "aboutFormatsTitle": "Все форматы в одном приложении",
   "aboutFormatsBody": "PDF и DOCX в одном месте. Со временем форматов станет больше.",
+  "aboutPerformanceTitle": "Быстрая работа",
+  "aboutPerformanceBody": "Скорость важна для нас: мы стремимся делать приложение быстрее и плавнее — от открытия документа до перелистывания страниц.",
   "aboutVersion": "Версия",
   "effectsSectionTitle": "Визуальные эффекты",
   "effectsSectionHint": "Анимации и эффекты интерфейса. «Производительность» делает приложение быстрее и плавнее на старых устройствах.",
@@ -65,7 +67,7 @@
   "resetHintsAction": "Сбросить",
   "hintsResetToast": "Подсказки появятся снова",
   "clearCacheTitle": "Очистить кэш",
-  "clearCacheHint": "Превью документов и временные файлы",
+  "clearCacheHint": "Превью документов, временные файлы и результаты поиска в Библиотеке",
   "clearCacheAction": "Очистить",
   "cacheClearedToast": "Кэш очищен · освобождено {size}",
   "@cacheClearedToast": {
@@ -75,5 +77,6 @@
       }
     }
   },
-  "cacheAlreadyEmptyToast": "Кэш уже пуст"
+  "cacheAlreadyEmptyToast": "Кэш уже пуст",
+  "cacheClearedPlainToast": "Кэш очищен"
 }

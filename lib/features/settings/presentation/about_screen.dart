@@ -50,6 +50,11 @@ class AboutScreen extends StatelessWidget {
                       l10n.aboutFormatsTitle,
                       l10n.aboutFormatsBody,
                     ),
+                    (
+                      AppIcons.zap,
+                      l10n.aboutPerformanceTitle,
+                      l10n.aboutPerformanceBody,
+                    ),
                   ])
                     AppListRow(
                       title: title,

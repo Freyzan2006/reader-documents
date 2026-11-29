@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Library tab only: searching and downloading free books from public,
+         key-less APIs (Internet Archive, arXiv). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="MDocumentsManager"
         android:name="${applicationName}"

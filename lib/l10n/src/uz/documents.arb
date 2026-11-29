@@ -31,6 +31,7 @@
   "favoriteSelected": "Sevimlilarga qoʻshish",
   "unfavoriteSelected": "Sevimlilardan olib tashlash",
   "shareSelected": "Ulashish",
+  "resetProgressAction": "Progressni tiklash",
   "deleteSelected": "Oʻchirish",
   "deleteSelectedTitle": "{count} ta hujjat oʻchirilsinmi?",
   "@deleteSelectedTitle": {
@@ -53,6 +54,15 @@
   "gestureHintSwipe": "Sevimlilarga qo'shish uchun o'ngga suring",
   "favoritesRemovedCount": "Sevimlilardan {count} ta olib tashlandi",
   "@favoritesRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingProgressReset": "O'qish progressi tiklandi",
+  "readingProgressResetCount": "{count} hujjatning o'qish progressi tiklandi",
+  "@readingProgressResetCount": {
     "placeholders": {
       "count": {
         "type": "int"

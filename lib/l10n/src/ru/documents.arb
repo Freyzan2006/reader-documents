@@ -31,6 +31,7 @@
   "favoriteSelected": "В избранное",
   "unfavoriteSelected": "Убрать из избранного",
   "shareSelected": "Поделиться",
+  "resetProgressAction": "Сбросить прогресс",
   "deleteSelected": "Удалить",
   "deleteSelectedTitle": "Удалить документов: {count}?",
   "@deleteSelectedTitle": {
@@ -53,6 +54,15 @@
   "gestureHintSwipe": "Смахните вправо — в избранное",
   "favoritesRemovedCount": "Удалено из избранного: {count}",
   "@favoritesRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingProgressReset": "Прогресс чтения сброшен",
+  "readingProgressResetCount": "Прогресс чтения сброшен у {count} документов",
+  "@readingProgressResetCount": {
     "placeholders": {
       "count": {
         "type": "int"

@@ -9,10 +9,18 @@ import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
 class AppBottomNavItem {
-  const AppBottomNavItem({required this.icon, required this.label});
+  const AppBottomNavItem({
+    required this.icon,
+    required this.label,
+    this.badgeCount,
+  });
 
   final IconData icon;
   final String label;
+
+  /// Small counter on the icon (e.g. running downloads); hidden when null
+  /// or zero.
+  final int? badgeCount;
 }
 
 class AppBottomNav extends StatelessWidget {
@@ -73,6 +81,7 @@ class _AppBottomNavTab extends StatelessWidget {
   static const _pillWidth = 56.0;
   static const _pillHeight = 30.0;
   static const _iconSize = 22.0;
+  static const _badgeSize = 16.0;
 
   final AppBottomNavItem item;
   final bool selected;
@@ -82,11 +91,12 @@ class _AppBottomNavTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final palette = tokens.palette;
+    final badge = item.badgeCount ?? 0;
 
     return AppTappable(
       onPressed: onPress,
       selected: selected,
-      semanticsLabel: item.label,
+      semanticsLabel: badge > 0 ? '${item.label}, $badge' : item.label,
       excludeChildSemantics: true,
       pressedOpacity: 1,
       child: Column(
@@ -102,10 +112,43 @@ class _AppBottomNavTab extends StatelessWidget {
               color: selected ? palette.ink : const Color(0x00000000),
               borderRadius: AppRadii.pill,
             ),
-            child: Icon(
-              item.icon,
-              size: _iconSize,
-              color: selected ? palette.onInk : palette.ink3,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  item.icon,
+                  size: _iconSize,
+                  color: selected ? palette.onInk : palette.ink3,
+                ),
+                if (badge > 0)
+                  Positioned(
+                    top: 0,
+                    right: AppSpacing.sm,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: _badgeSize,
+                        minHeight: _badgeSize,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: selected ? palette.onInk : palette.ink,
+                        borderRadius: AppRadii.pill,
+                        border: Border.all(color: palette.paper, width: 1.5),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        badge > 9 ? '9+' : '$badge',
+                        style: AppTextStyles.caption.copyWith(
+                          fontSize: 10,
+                          height: 1,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? palette.ink : palette.onInk,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           Text(

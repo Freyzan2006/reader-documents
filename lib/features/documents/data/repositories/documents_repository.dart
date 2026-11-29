@@ -43,9 +43,17 @@ class DocumentsRepository extends DirectoryFileStore {
     return files;
   }
 
-  Future<DocumentFile> import(String sourcePath) async {
+  /// Copies [sourcePath] into the library. With [uniqueName] an existing
+  /// file of the same name is kept and the copy becomes `name (2).ext`.
+  Future<DocumentFile> import(
+    String sourcePath, {
+    bool uniqueName = false,
+  }) async {
     final dir = await resolveDirectory();
-    final destinationPath = p.join(dir.path, p.basename(sourcePath));
+    final name = p.basename(sourcePath);
+    final destinationPath = uniqueName
+        ? await _freePath(dir, name)
+        : p.join(dir.path, name);
     final copied = await File(sourcePath).copy(destinationPath);
     final stat = await copied.stat();
     final extension = p
@@ -63,4 +71,14 @@ class DocumentsRepository extends DirectoryFileStore {
   }
 
   Future<void> delete(String path) => File(path).delete();
+
+  static Future<String> _freePath(Directory dir, String name) async {
+    final base = p.basenameWithoutExtension(name);
+    final extension = p.extension(name);
+    var candidate = p.join(dir.path, name);
+    for (var n = 2; await File(candidate).exists(); n++) {
+      candidate = p.join(dir.path, '$base ($n)$extension');
+    }
+    return candidate;
+  }
 }
