@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/providers/gesture_hint.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_gesture_hint_banner.dart';
@@ -11,6 +12,8 @@ import '../helpers/fakes.dart';
 import '../helpers/test_app.dart';
 
 void main() {
+  SharedPreferences.setMockInitialValues({});
+
   testWidgets('reset hints button clears seen gesture hint', (tester) async {
     final hint = FakeGestureHintRepository(true);
 

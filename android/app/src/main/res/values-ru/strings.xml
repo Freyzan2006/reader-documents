@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_reading_tile_label">Продолжить чтение</string>
+    <string name="continue_reading_tile_subtitle">Последний документ</string>
+    <string name="continue_reading_tile_empty">Документ ещё не открыт</string>
+</resources>

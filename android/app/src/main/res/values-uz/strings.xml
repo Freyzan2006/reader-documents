@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="continue_reading_tile_label">O‘qishni davom ettirish</string>
+    <string name="continue_reading_tile_subtitle">Oxirgi hujjat</string>
+    <string name="continue_reading_tile_empty">Hali hujjat ochilmadi</string>
+</resources>

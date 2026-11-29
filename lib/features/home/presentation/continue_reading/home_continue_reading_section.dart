@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../home_section_error_banner.dart';
 import 'home_continue_reading_card.dart';
 import 'home_continue_reading_skeleton.dart';
+import 'home_quick_tile_hint.dart';
 
 /// The most-recently-opened document. Hides itself when nothing has ever
 /// been opened.
@@ -21,7 +23,14 @@ class HomeContinueReadingSection extends ConsumerWidget {
         .when(
           data: (file) => file == null
               ? const SizedBox.shrink()
-              : HomeContinueReadingCard(file: file),
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    HomeContinueReadingCard(file: file),
+                    const HomeQuickTileHint(),
+                  ],
+                ),
           loading: () => const HomeContinueReadingSkeleton(),
           error: (error, _) => HomeSectionErrorBanner(
             message: l10n.documentsLoadError,

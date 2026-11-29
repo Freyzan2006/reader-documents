@@ -6,6 +6,7 @@ export 'icon_button.dart';
 export 'input.dart';
 export 'number_input.dart';
 export 'radio.dart';
+export 'row_action.dart';
 export 'search_field.dart';
 export 'slider.dart';
 export 'switch.dart';

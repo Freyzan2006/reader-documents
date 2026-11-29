@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/navigation/app_shell.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/continue_reading_tile.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/application/document_shortcuts.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_publisher.dart';
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/actions/recent_document_shortcuts.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
@@ -33,6 +35,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   late final StreamSubscription<List<SharedMediaFile>>
   _sharedDocumentSubscription;
   late final StreamSubscription<String> _shortcutSubscription;
+  late final StreamSubscription<String> _tileSubscription;
   late final AnimationController _fade = AnimationController(
     vsync: this,
     value: 1,
@@ -46,8 +49,8 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   bool _splashGone = false;
   String? _openingName;
   AppSplashFailure? _failure;
-  String? _pendingShortcutPath;
-  String? _openingShortcutPath;
+  String? _pendingOpenPath;
+  String? _openingPath;
   bool _documentsReady = false;
   bool _sharedDocumentOpened = false;
 
@@ -55,7 +58,8 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
   void initState() {
     super.initState();
     _sharedDocumentSubscription = SharedDocumentIntake.listen(context, ref);
-    _shortcutSubscription = DocumentShortcuts.opened.listen(_onShortcutOpened);
+    _shortcutSubscription = DocumentShortcuts.opened.listen(_onExternalOpen);
+    _tileSubscription = ContinueReadingTile.opened.listen(_onExternalOpen);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_checkInitialSharedDocument());
       unawaited(_start());
@@ -67,8 +71,10 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     await _sharedSettled.future;
     _documentsReady = true;
     if (!_sharedDocumentOpened) {
-      final path = _pendingShortcutPath ?? DocumentShortcuts.takePending();
-      if (path != null) await _openShortcutDocument(path);
+      final shortcutPath = DocumentShortcuts.takePending();
+      final tilePath = ContinueReadingTile.takePending();
+      final path = _pendingOpenPath ?? shortcutPath ?? tilePath;
+      if (path != null) await _openExternalDocument(path);
     }
     await _reveal();
   }
@@ -104,17 +110,17 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     if (!_sharedSettled.isCompleted) _sharedSettled.complete();
   }
 
-  void _onShortcutOpened(String path) {
+  void _onExternalOpen(String path) {
     if (!_documentsReady) {
-      _pendingShortcutPath = path;
+      _pendingOpenPath = path;
       return;
     }
-    unawaited(_openShortcutDocument(path));
+    unawaited(_openExternalDocument(path));
   }
 
-  Future<void> _openShortcutDocument(String path) async {
-    if (_openingShortcutPath == path) return;
-    _openingShortcutPath = path;
+  Future<void> _openExternalDocument(String path) async {
+    if (_openingPath == path) return;
+    _openingPath = path;
     try {
       DocumentFile? file;
       for (final candidate in ref.read(documentsProvider).value ?? const []) {
@@ -129,7 +135,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       if (!_splashGone) setState(() => _openingName = selected.name);
       await DocumentCommands.open(context, ref, selected);
     } finally {
-      _openingShortcutPath = null;
+      _openingPath = null;
     }
   }
 
@@ -163,6 +169,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
     _fade.dispose();
     _sharedDocumentSubscription.cancel();
     _shortcutSubscription.cancel();
+    _tileSubscription.cancel();
     super.dispose();
   }
 
@@ -172,6 +179,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       fit: StackFit.expand,
       children: [
         const RecentDocumentShortcuts(),
+        const ContinueReadingTilePublisher(),
         const AppShell(),
         if (!_splashGone)
           FadeTransition(

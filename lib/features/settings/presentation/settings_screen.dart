@@ -10,6 +10,7 @@ import '../application/settings_providers.dart';
 import '../data/app_settings.dart';
 import 'about_screen.dart';
 import 'appearance_screen.dart';
+import 'continue_reading_tile_section.dart';
 import 'language_picker.dart';
 import 'palette_settings_section.dart';
 import 'theme_mode_picker.dart';
@@ -96,6 +97,7 @@ class _SettingsGroups extends ConsumerWidget {
             ),
           ],
         ),
+        const ContinueReadingTileSection(),
         AppListGroup(
           label: l10n.appearanceTitle,
           children: [
@@ -141,7 +143,7 @@ class _SettingsGroups extends ConsumerWidget {
               ].join(' · '),
               leading: AppIcons.trash2,
               onTap: () => CacheCommands.clear(context, ref),
-              trailing: _RowAction(
+              trailing: AppRowAction(
                 label: l10n.clearCacheAction,
                 onPressed: () => CacheCommands.clear(context, ref),
               ),
@@ -151,7 +153,7 @@ class _SettingsGroups extends ConsumerWidget {
               subtitle: l10n.resetHintsHint,
               leading: AppIcons.rotateCw,
               onTap: () => HintCommands.resetAll(context, ref),
-              trailing: _RowAction(
+              trailing: AppRowAction(
                 label: l10n.resetHintsAction,
                 onPressed: () => HintCommands.resetAll(context, ref),
               ),
@@ -174,22 +176,6 @@ class _SettingsGroups extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _RowAction extends StatelessWidget {
-  const _RowAction({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => AppButton(
-    variant: AppButtonVariant.secondary,
-    size: AppButtonSize.sm,
-    mainAxisSize: MainAxisSize.min,
-    onPressed: onPressed,
-    child: Text(label),
-  );
 }
 
 class _SettingsSkeleton extends StatelessWidget {

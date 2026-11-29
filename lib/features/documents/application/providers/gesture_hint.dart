@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/storage/json_global_store.dart';
+import 'package:reader_documents/core/storage/seen_flag.dart';
 
 class GestureHintRepository extends JsonGlobalStore<bool> {
   const GestureHintRepository();
@@ -18,20 +19,10 @@ final gestureHintRepositoryProvider = Provider<GestureHintRepository>(
   (ref) => const GestureHintRepository(),
 );
 
-class GestureHintNotifier extends AsyncNotifier<bool> {
+class GestureHintNotifier extends SeenFlagNotifier<GestureHintRepository> {
   @override
-  Future<bool> build() async =>
-      await ref.read(gestureHintRepositoryProvider).load() ?? false;
-
-  Future<void> markSeen() async {
-    await ref.read(gestureHintRepositoryProvider).save(true);
-    state = const AsyncData(true);
-  }
-
-  Future<void> reset() async {
-    await ref.read(gestureHintRepositoryProvider).clear();
-    state = const AsyncData(false);
-  }
+  Provider<GestureHintRepository> get repositoryProvider =>
+      gestureHintRepositoryProvider;
 }
 
 final gestureHintSeenProvider =
