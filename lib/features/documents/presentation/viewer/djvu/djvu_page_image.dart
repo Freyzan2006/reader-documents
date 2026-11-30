@@ -6,7 +6,6 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_worker.dart';
 
-/// Uploads decoded RGBA pixels as a GPU image.
 Future<ui.Image> djvuRasterToImage(DjvuRaster raster) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(raster.rgba);
   final descriptor = ui.ImageDescriptor.raw(
@@ -48,7 +47,7 @@ class DjvuPageImage extends StatefulWidget {
 
 class _DjvuPageImageState extends State<DjvuPageImage> {
   ui.Image? _image;
-  DjvuRenderJob? _job;
+  Task<DjvuRaster>? _job;
   var _failed = false;
 
   @override
@@ -86,13 +85,20 @@ class _DjvuPageImageState extends State<DjvuPageImage> {
     unawaited(_receive(job));
   }
 
-  Future<void> _receive(DjvuRenderJob job) async {
-    final raster = await job.result;
+  Future<void> _receive(Task<DjvuRaster> job) async {
+    DjvuRaster? raster;
+    var failed = false;
+    try {
+      raster = await job.result;
+    } catch (_) {
+      failed = true;
+    }
     if (!mounted || job != _job) return;
     _job = null;
     if (raster == null) {
-      // A cancelled job never reaches here; null means the page is damaged.
-      if (_image == null) setState(() => _failed = true);
+      // Null without an error means the task was cancelled, which only
+      // happens once the page left the screen or the viewer closed.
+      if (failed && _image == null) setState(() => _failed = true);
       return;
     }
     final image = await djvuRasterToImage(raster);

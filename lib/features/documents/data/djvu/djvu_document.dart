@@ -28,9 +28,10 @@ final class DjvuDocument {
 
   int get pageCount => pageSizes.length;
 
-  /// Decodes page [index] (0-based) scaled to [width] pixels.
-  DjvuRenderJob renderPage(int index, int width) =>
-      _worker.render(_id, index, width);
+  /// Decodes page [index] (0-based) scaled to [width] pixels. A closed
+  /// document renders nothing: the task completes with null.
+  Task<DjvuRaster> renderPage(int index, int width) =>
+      _closed ? Task(Future.value(), () {}) : _worker.render(_id, index, width);
 
   void close() {
     if (_closed) return;
@@ -51,7 +52,6 @@ List<(int, int)> normalizePageSizes(List<(int, int)> sizes) {
   ];
 }
 
-/// Parses the outline JSON written by `rdjvu_outline_json`.
 List<DocumentOutlineNode> parseDjvuOutline(String json) {
   List<DocumentOutlineNode> nodes(Object? value) => [
     if (value is List)

@@ -31,7 +31,6 @@ final class DjvuPageLayout {
 
   int get pageCount => pages.length;
 
-  /// Indices of the pages that intersect the vertical span [top]..[bottom].
   ({int first, int last})? pagesBetween(double top, double bottom) {
     if (pages.isEmpty || bottom < top) return null;
     final first = _firstEndingAfter(top);

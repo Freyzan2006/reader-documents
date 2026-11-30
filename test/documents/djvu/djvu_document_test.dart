@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_worker.dart';
@@ -40,9 +42,18 @@ void main() {
       document.close();
     });
 
-    test('returns null for a page outside the document', () async {
+    test('fails the render of a page outside the document', () async {
       final document = await DjvuDocument.open(worker, _fixture);
-      expect(await document.renderPage(7, 100).result, isNull);
+      await expectLater(
+        document.renderPage(7, 100).result,
+        throwsA(
+          isA<RemoteError>().having(
+            (e) => '$e',
+            'toString',
+            contains('page 8'),
+          ),
+        ),
+      );
       document.close();
     });
 
