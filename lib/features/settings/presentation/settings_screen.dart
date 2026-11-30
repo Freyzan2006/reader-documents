@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../application/cache_commands.dart';
+import '../application/storage_commands.dart';
 import '../application/hint_commands.dart';
 import '../application/settings_providers.dart';
 import '../data/app_settings.dart';
@@ -143,6 +145,27 @@ class _SettingsGroups extends ConsumerWidget {
         AppListGroup(
           label: l10n.accessibilitySectionTitle,
           children: [
+            AppListRow(
+              title: l10n.exportAllTitle,
+              subtitle: [
+                l10n.exportAllHint,
+                ?ref
+                    .watch(documentStatsProvider)
+                    .whenData(
+                      (stats) => stats.count == 0
+                          ? null
+                          : '${l10n.menuDocumentsCount(stats.count)}, '
+                                '${DocumentFile.formatBytes(stats.totalBytes)}',
+                    )
+                    .value,
+              ].join(' · '),
+              leading: AppIcons.hardDrive,
+              onTap: () => StorageCommands.exportAll(context, ref),
+              trailing: AppRowAction(
+                label: l10n.exportAllAction,
+                onPressed: () => StorageCommands.exportAll(context, ref),
+              ),
+            ),
             AppListRow(
               title: l10n.clearCacheTitle,
               subtitle: [

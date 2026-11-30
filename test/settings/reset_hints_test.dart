@@ -36,6 +36,7 @@ void main() {
 
     expect(find.text('Reset hints'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Reset hints'));
     await tester.tap(find.text('Reset hints'));
     await tester.pumpAndSettle();
 
