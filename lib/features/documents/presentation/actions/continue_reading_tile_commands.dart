@@ -7,6 +7,9 @@ import '../../application/continue_reading_tile.dart';
 import '../../application/documents_providers.dart';
 
 abstract final class ContinueReadingTileCommands {
+  static Future<void> dismissHint(WidgetRef ref) =>
+      ref.read(continueReadingTileHintSeenProvider.notifier).markSeen();
+
   static Future<void> requestAdd(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     final result = await ContinueReadingTile.requestAdd(

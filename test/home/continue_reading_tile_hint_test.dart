@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/continue_reading_tile.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
-import 'package:reader_documents/features/home/presentation/continue_reading/home_quick_tile_hint.dart';
+import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
 
 import '../helpers/test_app.dart';
 
@@ -37,7 +38,7 @@ void main() {
     ContinueReadingTile.supported = previousSupported;
   });
 
-  testWidgets('home hint adds the tile and then hides itself', (tester) async {
+  testWidgets('hint adds the tile and then hides itself', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
     ) async {
@@ -60,7 +61,7 @@ void main() {
         overrides: [
           continueReadingTileHintSeenProvider.overrideWith(() => _Hint(false)),
         ],
-        child: const HomeQuickTileHint(),
+        child: const ContinueReadingTileHint(),
       ),
     );
     await tester.pumpAndSettle();
@@ -75,14 +76,48 @@ void main() {
     expect(find.textContaining('Add a Quick Settings tile'), findsNothing);
   });
 
-  testWidgets('home hint stays hidden once seen', (tester) async {
+  testWidgets('hint explains manual add and can be dismissed', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'canRequest' ? false : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    await pumpTestApp(
+      tester,
+      ProviderScope(
+        overrides: [
+          continueReadingTileHintSeenProvider.overrideWith(() => _Hint(false)),
+        ],
+        child: const ContinueReadingTileHint(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    const instruction =
+        'Open Quick Settings, tap Edit, then add the «Continue reading» tile';
+    expect(find.text(instruction), findsOneWidget);
+    expect(find.text('Add tile'), findsNothing);
+
+    await tester.tap(find.byIcon(AppIcons.x));
+    await tester.pumpAndSettle();
+
+    expect(find.text(instruction), findsNothing);
+  });
+
+  testWidgets('hint stays hidden once seen', (tester) async {
     await pumpTestApp(
       tester,
       ProviderScope(
         overrides: [
           continueReadingTileHintSeenProvider.overrideWith(() => _Hint(true)),
         ],
-        child: const HomeQuickTileHint(),
+        child: const ContinueReadingTileHint(),
       ),
     );
     await tester.pumpAndSettle();

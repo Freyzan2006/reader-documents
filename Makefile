@@ -52,8 +52,12 @@ translations: ## Merge lib/l10n/src/*/*.arb fragments and regenerate localizatio
 	flutter gen-l10n
 
 hooks-install: ## Point git at the tracked .githooks scripts (no global lefthook needed)
-	git config core.hooksPath .githooks
-	dart run lefthook_dart validate
+	@hooks=$$(mktemp -d); \
+	git config core.hooksPath "$$hooks"; \
+	dart run lefthook_dart validate; status=$$?; \
+	git config core.hooksPath .githooks; \
+	rm -rf "$$hooks"; \
+	exit $$status
 
 hooks-run: ## Run pre-commit checks manually (same as `git commit` would)
 	dart run lefthook_dart run pre-commit

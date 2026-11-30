@@ -50,39 +50,12 @@ class _DocumentGestureHintBannerState
     if (seen) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            AppIcons.mousePointerClick,
-            size: 20,
-            color: context.tokens.palette.ink,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.xs,
-              children: [
-                AppText(
-                  l10n.gestureHintLongPress,
-                  variant: AppTextVariant.body,
-                ),
-                AppText(l10n.gestureHintSwipe, variant: AppTextVariant.caption),
-              ],
-            ),
-          ),
-          AppIconButton(
-            icon: AppIcons.x,
-            onPressed: _dismiss,
-            semanticsLabel: l10n.cancel,
-          ),
-        ],
-      ),
+    return AppHintCard(
+      icon: AppIcons.mousePointerClick,
+      text: l10n.gestureHintLongPress,
+      subtitle: l10n.gestureHintSwipe,
+      dismissLabel: l10n.cancel,
+      onDismiss: _dismiss,
     );
   }
 }

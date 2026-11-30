@@ -2,12 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../home_section_error_banner.dart';
 import 'home_continue_reading_card.dart';
 import 'home_continue_reading_skeleton.dart';
-import 'home_quick_tile_hint.dart';
 
 /// The most-recently-opened document. Hides itself when nothing has ever
 /// been opened.
@@ -17,6 +17,7 @@ class HomeContinueReadingSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final tileHintVisible = ContinueReadingTileHint.visible(ref);
 
     return ref
         .watch(mostRecentDocumentProvider)
@@ -28,7 +29,7 @@ class HomeContinueReadingSection extends ConsumerWidget {
                   spacing: AppSpacing.sm,
                   children: [
                     HomeContinueReadingCard(file: file),
-                    const HomeQuickTileHint(),
+                    if (tileHintVisible) const ContinueReadingTileHint(),
                   ],
                 ),
           loading: () => const HomeContinueReadingSkeleton(),

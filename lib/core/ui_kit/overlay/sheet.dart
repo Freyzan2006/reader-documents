@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/graphics_mode.dart';
 import 'barrier.dart';
 import 'edge.dart';
 import 'modal_route.dart';
@@ -85,13 +86,43 @@ class _ContentSheet extends StatefulWidget {
   State<_ContentSheet> createState() => _ContentSheetState();
 }
 
-class _ContentSheetState extends State<_ContentSheet> {
+class _ContentSheetState extends State<_ContentSheet>
+    with SingleTickerProviderStateMixin {
   final ScrollController _controller = ScrollController();
+  late final AnimationController _collapseController;
+  late final Animation<double> _collapseFactor;
+  bool _collapsed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _collapseController = AnimationController(vsync: this);
+    _collapseFactor = Tween<double>(begin: 1, end: 0).animate(
+      CurvedAnimation(parent: _collapseController, curve: AppMotion.curve),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _collapseController.duration = context.tokens.motion.sheet;
+  }
 
   @override
   void dispose() {
+    _collapseController.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _setCollapsed(bool value) {
+    if (_collapsed == value) return;
+    setState(() => _collapsed = value);
+    if (value) {
+      _collapseController.forward();
+    } else {
+      _collapseController.reverse();
+    }
   }
 
   @override
@@ -103,6 +134,9 @@ class _ContentSheetState extends State<_ContentSheet> {
         side: AppEdge.bottom,
         expand: false,
         onHandleDismiss: () => Navigator.of(context).maybePop(),
+        onHandleCollapse: () => _setCollapsed(true),
+        onHandleExpand: () => _setCollapsed(false),
+        onHandleTap: () => _setCollapsed(!_collapsed),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight:
@@ -110,7 +144,11 @@ class _ContentSheetState extends State<_ContentSheet> {
                 media.padding.vertical -
                 media.viewInsets.bottom,
           ),
-          child: widget.builder(context, _controller),
+          child: SizeTransition(
+            sizeFactor: _collapseFactor,
+            alignment: Alignment.topCenter,
+            child: widget.builder(context, _controller),
+          ),
         ),
       ),
     );
@@ -135,32 +173,96 @@ class _DraggableSheet extends StatefulWidget {
 }
 
 class _DraggableSheetState extends State<_DraggableSheet> {
+  static const _handleHeight = 20.0;
+
+  final DraggableScrollableController _controller =
+      DraggableScrollableController();
   bool _armed = true;
+  bool _collapsed = false;
+  bool _animating = false;
+  double? _lastExpandedSize;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double get _collapsedSize {
+    final media = MediaQuery.of(context);
+    final height = media.size.height;
+    return height > 0
+        ? ((_handleHeight + media.padding.bottom) / height).clamp(0.01, 0.2)
+        : 0.05;
+  }
+
+  void _animateTo(double extent) {
+    if (!_controller.isAttached) return;
+    _animating = true;
+    _controller
+        .animateTo(
+          extent,
+          duration: context.tokens.motion.sheet,
+          curve: AppMotion.curve,
+        )
+        .whenComplete(() => _animating = false);
+  }
+
+  void _collapse() {
+    if (_collapsed || !_controller.isAttached) return;
+    final current = _controller.size;
+    final collapsed = _collapsedSize;
+    if (current > collapsed + 0.02) _lastExpandedSize = current;
+    _collapsed = true;
+    _animateTo(collapsed);
+  }
+
+  void _expand() {
+    if (!_collapsed || !_controller.isAttached) return;
+    _collapsed = false;
+    _animateTo(_lastExpandedSize ?? widget.initialSize);
+  }
 
   bool _onNotification(DraggableScrollableNotification notification) {
-    final atThreshold = notification.extent <= notification.minExtent;
-    if (atThreshold && _armed) {
+    final atThreshold = notification.extent <= notification.minExtent + 0.001;
+    if (atThreshold && _armed && !_animating) {
       _armed = false;
       HapticFeedback.mediumImpact();
     } else if (!atThreshold) {
       _armed = true;
+      if (_collapsed && !_animating) {
+        _collapsed = false;
+        _lastExpandedSize = notification.extent;
+      }
     }
     return false;
   }
 
   @override
-  Widget build(BuildContext context) =>
-      NotificationListener<DraggableScrollableNotification>(
-        onNotification: _onNotification,
-        child: DraggableScrollableSheet(
-          initialChildSize: widget.initialSize,
-          minChildSize: widget.minSize,
-          maxChildSize: widget.maxSize,
-          builder: (context, scrollController) => SheetSurface(
-            side: AppEdge.bottom,
-            onHandleDismiss: () => Navigator.of(context).maybePop(),
-            child: widget.builder(context, scrollController),
-          ),
+  Widget build(BuildContext context) {
+    final collapsed = _collapsedSize;
+    return NotificationListener<DraggableScrollableNotification>(
+      onNotification: _onNotification,
+      child: DraggableScrollableSheet(
+        controller: _controller,
+        initialChildSize: widget.initialSize,
+        minChildSize: collapsed < widget.minSize ? collapsed : widget.minSize,
+        maxChildSize: widget.maxSize,
+        builder: (context, scrollController) => SheetSurface(
+          side: AppEdge.bottom,
+          onHandleDismiss: () => Navigator.of(context).maybePop(),
+          onHandleCollapse: _collapse,
+          onHandleExpand: _expand,
+          onHandleTap: () {
+            if (_collapsed) {
+              _expand();
+            } else {
+              _collapse();
+            }
+          },
+          child: widget.builder(context, scrollController),
         ),
-      );
+      ),
+    );
+  }
 }

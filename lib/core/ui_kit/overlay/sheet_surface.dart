@@ -11,6 +11,9 @@ class SheetSurface extends StatelessWidget {
     required this.child,
     this.expand = true,
     this.onHandleDismiss,
+    this.onHandleCollapse,
+    this.onHandleExpand,
+    this.onHandleTap,
     super.key,
   });
 
@@ -18,6 +21,9 @@ class SheetSurface extends StatelessWidget {
   final Widget child;
   final bool expand;
   final VoidCallback? onHandleDismiss;
+  final VoidCallback? onHandleCollapse;
+  final VoidCallback? onHandleExpand;
+  final VoidCallback? onHandleTap;
 
   BorderRadius? get _radius => switch (side) {
     AppEdge.bottom => BorderRadius.only(
@@ -53,7 +59,7 @@ class SheetSurface extends StatelessWidget {
             ? Column(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 children: [
-                  _Handle(onDismiss: onHandleDismiss),
+                  const _Handle(),
                   if (expand)
                     Expanded(child: child)
                   else
@@ -63,22 +69,42 @@ class SheetSurface extends StatelessWidget {
             : child,
       ),
     );
+    final content = expand ? SizedBox.expand(child: surface) : surface;
+    final interactive =
+        side == AppEdge.bottom &&
+        (onHandleDismiss != null ||
+            onHandleCollapse != null ||
+            onHandleExpand != null ||
+            onHandleTap != null);
+    if (!interactive) return content;
 
-    return expand ? SizedBox.expand(child: surface) : surface;
+    return Stack(
+      children: [
+        content,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: _HandleGesture.hitHeight,
+          child: _HandleGesture(
+            onDismiss: onHandleDismiss,
+            onCollapse: onHandleCollapse,
+            onExpand: onHandleExpand,
+            onTap: onHandleTap,
+          ),
+        ),
+      ],
+    );
   }
 }
 
 class _Handle extends StatelessWidget {
-  const _Handle({this.onDismiss});
-
-  static const _dismissVelocity = 400.0;
-
-  final VoidCallback? onDismiss;
+  const _Handle();
 
   @override
-  Widget build(BuildContext context) {
-    final onDismiss = this.onDismiss;
-    final handle = Center(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Center(
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.tokens.palette.ruleStrong,
@@ -86,21 +112,55 @@ class _Handle extends StatelessWidget {
         ),
         child: const SizedBox(width: 36, height: 4),
       ),
-    );
+    ),
+  );
+}
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: onDismiss == null
-          ? handle
-          : GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onVerticalDragEnd: (details) {
-                if ((details.primaryVelocity ?? 0) > _dismissVelocity) {
-                  onDismiss();
-                }
-              },
-              child: handle,
-            ),
-    );
-  }
+class _HandleGesture extends StatefulWidget {
+  const _HandleGesture({
+    this.onDismiss,
+    this.onCollapse,
+    this.onExpand,
+    this.onTap,
+  });
+
+  static const hitHeight = 40.0;
+
+  static const _dismissVelocity = 400.0;
+  static const _dismissDistance = 120.0;
+  static const _collapseVelocity = 100.0;
+  static const _toggleDistance = 12.0;
+
+  final VoidCallback? onDismiss;
+  final VoidCallback? onCollapse;
+  final VoidCallback? onExpand;
+  final VoidCallback? onTap;
+
+  @override
+  State<_HandleGesture> createState() => _HandleGestureState();
+}
+
+class _HandleGestureState extends State<_HandleGesture> {
+  double _drag = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: widget.onTap,
+    onVerticalDragStart: (_) => _drag = 0,
+    onVerticalDragUpdate: (details) => _drag += details.delta.dy,
+    onVerticalDragEnd: (details) {
+      final velocity = details.primaryVelocity ?? 0;
+      if (velocity > _HandleGesture._dismissVelocity ||
+          _drag > _HandleGesture._dismissDistance) {
+        widget.onDismiss?.call();
+      } else if (_drag >= _HandleGesture._toggleDistance ||
+          velocity > _HandleGesture._collapseVelocity) {
+        widget.onCollapse?.call();
+      } else if (_drag <= -_HandleGesture._toggleDistance ||
+          velocity < -_HandleGesture._collapseVelocity) {
+        widget.onExpand?.call();
+      }
+    },
+  );
 }

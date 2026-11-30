@@ -1,9 +1,28 @@
+import 'package:reader_documents/core/storage/json_global_store.dart';
 import 'package:reader_documents/features/documents/application/providers/gesture_hint.dart';
+import 'package:reader_documents/features/documents/application/providers/recent_shortcuts_hint.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/repositories/favorites_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/page_count_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/reading_progress_repository.dart';
+
+mixin FakeSeenFlag on JsonGlobalStore<bool> {
+  bool get initialSeen;
+
+  bool _seen = false;
+
+  bool get seen => _seen;
+
+  @override
+  Future<bool?> load() async => initialSeen;
+
+  @override
+  Future<void> save(bool value) async => _seen = value;
+
+  @override
+  Future<void> clear() async => _seen = false;
+}
 
 class FakeFavoritesRepository extends FavoritesRepository {
   final Map<String, bool> values = {};
@@ -62,19 +81,20 @@ class FakeReadingOffsetRepository extends ReadingOffsetRepository {
   Future<void> clear(String documentPath) async => values.remove(documentPath);
 }
 
-class FakeGestureHintRepository extends GestureHintRepository {
-  FakeGestureHintRepository([this.seen = false]);
-
-  bool seen;
-
-  @override
-  Future<bool?> load() async => seen;
+class FakeGestureHintRepository extends GestureHintRepository
+    with FakeSeenFlag {
+  FakeGestureHintRepository([this.initialSeen = false]);
 
   @override
-  Future<void> save(bool value) async => seen = value;
+  final bool initialSeen;
+}
+
+class FakeRecentShortcutsHintRepository extends RecentShortcutsHintRepository
+    with FakeSeenFlag {
+  FakeRecentShortcutsHintRepository([this.initialSeen = false]);
 
   @override
-  Future<void> clear() async => seen = false;
+  final bool initialSeen;
 }
 
 final testDocuments = [
