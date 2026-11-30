@@ -8,7 +8,6 @@ import 'package:reader_documents/features/library/application/library_downloads_
 import 'package:reader_documents/features/library/presentation/downloads/library_downloads_indicator.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
-import 'app_command_launcher.dart';
 import 'app_nav_tab.dart';
 import 'app_side_menu.dart';
 import 'navigation_providers.dart';
@@ -48,9 +47,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             onMenuTap: () => AppSideMenu.show(context, ref),
             menuLabel: l10n.menuTitle,
             actions: const [LibraryDownloadsButton()],
-            actionIcon: AppIcons.search,
-            actionLabel: l10n.homeQuickActionSearch,
-            onActionTap: () => AppCommandLauncher.show(context, ref),
           ),
         ),
         footer: DocumentSelectionAwareFooter(

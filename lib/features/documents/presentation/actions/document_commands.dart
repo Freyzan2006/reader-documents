@@ -13,18 +13,6 @@ import '../viewer/document_viewer_factory.dart';
 import '../viewer/document_viewer_screen.dart';
 
 abstract final class DocumentCommands {
-  static List<AppCommandItem> items(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return [
-      AppCommandItem(
-        label: l10n.importDocument,
-        icon: AppIcons.upload,
-        onSelect: () => importDocument(ref),
-      ),
-    ];
-  }
-
   static Future<void> openFavorites(BuildContext context) =>
       Navigator.of(context)
           .push(AppPageRoute<void>(builder: (_) => const FavoritesScreen()));
