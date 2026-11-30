@@ -20,7 +20,6 @@
   "libraryDownloadFailed": "Yuklab bo'lmadi",
   "libraryInvalidFile": "Fayl buzilgan yoki mavjud emas",
   "libraryUnknownSize": "hajmi noma'lum",
-  "libraryDjvuNotice": "DjVu fayllar «Hujjatlar»ga saqlanadi; ularni ko'rish vositasi tez orada qo'shiladi.",
   "libraryFiltersSources": "Manbalar",
   "libraryLoadMore": "Yana ko'rsatish",
   "libraryDownloadsTitle": "Yuklanmalar",

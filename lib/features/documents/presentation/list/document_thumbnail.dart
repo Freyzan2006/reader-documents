@@ -7,6 +7,7 @@ import 'package:reader_documents/features/settings/application/settings_provider
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
 import 'thumbnail/converted_pdf_thumbnail_engine.dart';
+import 'thumbnail/djvu_document_thumbnail_engine.dart';
 import 'thumbnail/document_thumbnail_engine.dart';
 import 'thumbnail/document_thumbnail_registry.dart';
 import 'thumbnail/pdf_document_thumbnail_engine.dart';
@@ -43,6 +44,7 @@ class DocumentThumbnail extends ConsumerWidget {
       ).read(docxPdfProjectionProvider),
       pdf: const PdfDocumentThumbnailEngine(),
     ),
+    const DjvuDocumentThumbnailEngine(),
   ]);
 
   static Widget? of(DocumentFile file, {bool preview = true}) {

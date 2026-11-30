@@ -20,7 +20,6 @@
   "libraryDownloadFailed": "Не удалось скачать",
   "libraryInvalidFile": "Файл повреждён или недоступен",
   "libraryUnknownSize": "размер неизвестен",
-  "libraryDjvuNotice": "Файлы DjVu сохраняются в «Документы»; просмотрщик для них скоро появится.",
   "libraryFiltersSources": "Источники",
   "libraryLoadMore": "Показать ещё",
   "libraryDownloadsTitle": "Загрузки",

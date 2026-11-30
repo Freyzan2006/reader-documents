@@ -18,6 +18,12 @@ jobs:
           flutter-version: "3.47.5"
           cache: true
 
+      # The DjVu decoder in rust/ is built by hook/build.dart during tests;
+      # rustup (preinstalled on the runner) fetches the pinned toolchain.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
       - name: Install dependencies
         run: flutter pub get
 

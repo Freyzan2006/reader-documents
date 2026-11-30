@@ -6,7 +6,7 @@ SHELL := /bin/bash
 DEVICE ?=
 ADB = adb$(if $(DEVICE), -s $(DEVICE))
 
-.PHONY: help dev dev-android dev-linux devices get analyze test format check check-format check-translations translations hooks-install hooks-run clean doctor build-apk bump-version release-install release
+.PHONY: help dev dev-android dev-linux devices get analyze test format check check-rust check-format check-translations translations hooks-install hooks-run clean doctor build-apk bump-version release-install release
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -35,7 +35,10 @@ test: ## Run the test suite
 format: ## Format all Dart source files
 	dart format .
 
-check: check-format check-translations analyze test ## Full CI check (mirrors pre-commit)
+check: check-format check-translations analyze test check-rust ## Full CI check (mirrors pre-commit)
+
+check-rust: ## Run the DjVu decoder's Rust unit tests
+	cd rust && cargo test --quiet
 
 check-format: ## Verify formatting of Dart sources
 	dart format --set-exit-if-changed lib test tool

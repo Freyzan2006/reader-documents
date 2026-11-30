@@ -34,7 +34,6 @@
   "libraryDownloadFailed": "Download failed",
   "libraryInvalidFile": "The file is damaged or unavailable",
   "libraryUnknownSize": "size unknown",
-  "libraryDjvuNotice": "DjVu files are saved to Documents; their viewer is coming soon.",
   "libraryFiltersSources": "Sources",
   "libraryLoadMore": "Show more",
   "libraryDownloadsTitle": "Downloads",

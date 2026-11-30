@@ -7,12 +7,13 @@ import 'package:reader_documents/features/documents/data/conversion/pdf_projecti
 import 'contract/document_viewer.dart';
 import 'contract/document_viewer_controller.dart';
 import 'converted/converted_pdf_document_viewer.dart';
+import 'djvu/djvu_document_viewer.dart';
 import 'pdf/pdf_document_viewer.dart';
 
 abstract final class DocumentViewerFactory {
   static bool supports(DocumentType type) => switch (type) {
-    DocumentType.pdf || DocumentType.docx => true,
-    DocumentType.djvu || DocumentType.other => false,
+    DocumentType.pdf || DocumentType.docx || DocumentType.djvu => true,
+    DocumentType.other => false,
   };
 
   static DocumentViewer build({
@@ -56,7 +57,20 @@ abstract final class DocumentViewerFactory {
       buildLoadingBanner: buildLoadingBanner,
       projection: docxPdfProjection,
     ),
-    DocumentType.djvu || DocumentType.other => throw UnsupportedError(
+    DocumentType.djvu => DjvuDocumentViewer(
+      file: file,
+      initialPageNumber: initialPageNumber,
+      highlights: highlights,
+      onPageChanged: onPageChanged,
+      onReady: onReady,
+      onBackgroundTap: onBackgroundTap,
+      passwordProvider: passwordProvider,
+      buildContextMenu: buildContextMenu,
+      buildMagnifier: buildMagnifier,
+      buildErrorBanner: buildErrorBanner,
+      buildLoadingBanner: buildLoadingBanner,
+    ),
+    DocumentType.other => throw UnsupportedError(
       'No viewer registered for ${file.type}',
     ),
   };

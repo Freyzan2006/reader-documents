@@ -98,6 +98,34 @@ same name is kept and the new one becomes `name (2).ext`. Covers follow the
 Appearance → Document previews and Graphics settings; when previews are off,
 covers are not fetched.
 
+## DjVu rendering
+
+DjVu pages are decoded natively, one page at a time, by
+[`djvu-rs`](https://github.com/matyushkin/djvu-rs) (MIT, written from the
+public DjVu v3 specification, no DjVuLibre/GPL code). The thin C ABI in
+`rust/src/lib.rs` is compiled by `hook/build.dart` (via
+`native_toolchain_rust`) and bound in
+`lib/features/documents/data/djvu/djvu_bindings.dart`. Decoding runs on
+background isolates (`DjvuWorkers`): one for the open document, one for list
+thumbnails. Nothing is converted or cached on disk.
+
+Building the app therefore needs [rustup](https://rustup.rs); the Rust
+version is pinned in `rust/rust-toolchain.toml` and installed automatically on
+the first build. Android builds also need the NDK that Flutter already uses.
+`djvu-rs` is pinned to an exact version because 1.0 is in release candidates
+with breaking API changes.
+
+Changes under `rust/` or `hook/` need a full rebuild: hot reload and hot
+restart never rebuild native libraries. A checkout whose `.dart_tool` cache
+predates `hook/build.dart` may keep bundling a stale native-assets manifest
+(the app then reports `No asset with id …djvu_bindings.dart`); run
+`flutter clean` once to fix it.
+
+The DjVu viewer does not support text selection, search or highlights yet.
+Rust unit tests run with `make check-rust`; the test fixture
+`test/fixtures/djvu/sample.djvu` is regenerated with
+`cd rust && cargo run --example make_test_fixture -- ../test/fixtures/djvu/sample.djvu`.
+
 ## Development checks
 
 Git hooks are managed by [lefthook](https://lefthook.dev/) through the

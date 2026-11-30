@@ -1,0 +1,93 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
+import 'package:reader_documents/features/documents/data/djvu/djvu_worker.dart';
+
+const _fixture = 'test/fixtures/djvu/sample.djvu';
+
+void main() {
+  group('DjvuDocument (native decoder)', () {
+    late DjvuWorker worker;
+
+    setUp(() async => worker = await DjvuWorker.spawn());
+    tearDown(() => worker.dispose());
+
+    test('reads page sizes and the outline without decoding pages', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+
+      expect(document.pageSizes, [(200, 300), (300, 200), (200, 300)]);
+      expect(document.outline.map((node) => node.title), [
+        'Part one',
+        'Part two',
+        'Elsewhere',
+      ]);
+      expect(document.outline.map((node) => node.pageNumber), [1, 3, null]);
+      expect(document.outline.first.children.single.pageNumber, 2);
+      document.close();
+    });
+
+    test('renders a page scaled to the requested width', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+
+      final raster = await document.renderPage(1, 150).result;
+
+      expect(raster, isNotNull);
+      expect((raster!.width, raster.height), (150, 100));
+      expect(raster.rgba.length, 150 * 100 * 4);
+      // The landscape page is solid green.
+      final centre = (50 * 150 + 75) * 4;
+      expect(raster.rgba[centre + 1], greaterThan(raster.rgba[centre]));
+      expect(raster.rgba[centre + 1], greaterThan(raster.rgba[centre + 2]));
+      document.close();
+    });
+
+    test('returns null for a page outside the document', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+      expect(await document.renderPage(7, 100).result, isNull);
+      document.close();
+    });
+
+    test('a cancelled render completes with null', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+      final jobs = [for (var i = 0; i < 3; i++) document.renderPage(i, 400)];
+      jobs.first.cancel();
+
+      final results = await Future.wait(jobs.map((job) => job.result));
+      // The newest request runs first; the cancelled one never renders.
+      expect(results.first, isNull);
+      expect(results.last, isNotNull);
+      document.close();
+    });
+
+    test('closing a document settles its renders and stops new ones', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+      final jobs = [for (var i = 0; i < 3; i++) document.renderPage(i, 400)];
+      document.close();
+
+      // A render already running when the close arrives may still finish;
+      // the rest are dropped, and none is left hanging.
+      final results = await Future.wait(jobs.map((job) => job.result));
+      expect(results.whereType<DjvuRaster>().length, lessThan(3));
+      expect(await document.renderPage(0, 100).result, isNull);
+    });
+
+    test('rejects a file that is not DjVu', () {
+      expect(
+        DjvuDocument.open(worker, 'test/fixtures/docx/lists.docx'),
+        throwsA(isA<DjvuOpenException>()),
+      );
+    });
+  });
+
+  test('page sizes fall back to a readable neighbour', () {
+    expect(normalizePageSizes([(0, 0), (10, 20), (0, 0), (30, 40)]), [
+      (10, 20),
+      (10, 20),
+      (10, 20),
+      (30, 40),
+    ]);
+  });
+
+  test('a malformed outline is treated as empty', () {
+    expect(parseDjvuOutline('not json'), isEmpty);
+  });
+}

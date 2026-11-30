@@ -1,0 +1,22 @@
+[package]
+name = "reader_djvu"
+version = "0.1.0"
+edition = "2024"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+publish = false
+description = "C ABI over djvu-rs for the app's DjVu viewer (dart:ffi)."
+
+[lib]
+# Built and bundled by native_toolchain_rust from hook/build.dart.
+crate-type = ["cdylib"]
+
+[dependencies]
+# Pinned exactly: 1.0 is in release candidates with breaking API changes.
+djvu-rs = { version = "=0.46.0", default-features = false, features = ["std", "parallel"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

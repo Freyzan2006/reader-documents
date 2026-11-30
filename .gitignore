@@ -35,6 +35,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Rust (DjVu decoder, built by hook/build.dart)
+/rust/target/
+
 # Symbolication related
 app.*.symbols
 

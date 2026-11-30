@@ -1,0 +1,70 @@
+import 'dart:convert';
+
+import '../models/document_outline_node.dart';
+import 'djvu_worker.dart';
+
+/// An open DjVu document whose pages are decoded on demand by [worker].
+final class DjvuDocument {
+  DjvuDocument._(this._worker, this._id, this.pageSizes, this.outline);
+
+  static Future<DjvuDocument> open(DjvuWorker worker, String path) async {
+    final opened = await worker.open(path);
+    return DjvuDocument._(
+      worker,
+      opened.id,
+      normalizePageSizes(opened.pageSizes),
+      parseDjvuOutline(opened.outlineJson),
+    );
+  }
+
+  final DjvuWorker _worker;
+  final int _id;
+  var _closed = false;
+
+  /// Displayed `(width, height)` of every page, in source pixels.
+  final List<(int, int)> pageSizes;
+
+  final List<DocumentOutlineNode> outline;
+
+  int get pageCount => pageSizes.length;
+
+  /// Decodes page [index] (0-based) scaled to [width] pixels.
+  DjvuRenderJob renderPage(int index, int width) =>
+      _worker.render(_id, index, width);
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _worker.close(_id);
+  }
+}
+
+/// A page whose header could not be read takes the size of its nearest
+/// readable neighbour, so the page still gets a slot in the layout.
+List<(int, int)> normalizePageSizes(List<(int, int)> sizes) {
+  bool readable((int, int) size) => size.$1 > 0 && size.$2 > 0;
+  final fallback = sizes.firstWhere(readable, orElse: () => (1, 1));
+  var last = fallback;
+  return [
+    for (final size in sizes)
+      if (readable(size)) last = size else last,
+  ];
+}
+
+/// Parses the outline JSON written by `rdjvu_outline_json`.
+List<DocumentOutlineNode> parseDjvuOutline(String json) {
+  List<DocumentOutlineNode> nodes(Object? value) => [
+    if (value is List)
+      for (final node in value.whereType<Map<String, Object?>>())
+        DocumentOutlineNode(
+          title: (node['title'] as String?)?.trim() ?? '',
+          pageNumber: node['page'] as int?,
+          children: nodes(node['children']),
+        ),
+  ];
+  try {
+    return nodes(jsonDecode(json));
+  } on FormatException {
+    return const [];
+  }
+}

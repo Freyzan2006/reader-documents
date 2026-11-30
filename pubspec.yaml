@@ -59,6 +59,9 @@ dependencies:
   # Network access for the book catalog only — kept behind
   # lib/features/catalog/data/http/ (see library_boundaries_test.dart).
   dio: ^5.11.1
+  native_toolchain_rust: ^1.1.1
+  hooks: ^2.2.0
+  ffi: ^2.2.0
 
 dev_dependencies:
   flutter_test:

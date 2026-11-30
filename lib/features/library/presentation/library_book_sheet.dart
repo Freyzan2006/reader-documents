@@ -7,7 +7,6 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../application/library_downloads_notifier.dart';
 import '../application/library_providers.dart';
 import '../data/models/library_book.dart';
-import '../data/models/library_format.dart';
 import 'library_book_tile.dart';
 import 'downloads/library_download_control.dart';
 import 'library_errors.dart';
@@ -102,16 +101,6 @@ class _LibraryBookSheetView extends ConsumerWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               children: [
-                if (list.any((file) => file.format == LibraryFormat.djvu))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.sm,
-                    ),
-                    child: AppAlert(title: Text(l10n.libraryDjvuNotice)),
-                  ),
                 AppListGroup(
                   framed: false,
                   children: [
