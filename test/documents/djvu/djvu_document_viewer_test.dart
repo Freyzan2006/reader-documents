@@ -113,6 +113,42 @@ void main() {
     expect(controller!.zoom, controller!.minZoom);
   });
 
+  testWidgets('searches the text layer and scrolls to each match', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    DocumentViewerController? controller;
+
+    await pumpTestApp(
+      tester,
+      _viewer(path: _fixture, pages: [], onReady: (c) => controller = c),
+    );
+    await _settle(tester);
+    final search = controller!.search!;
+
+    await tester.runAsync(search.prepare);
+    search.startTextSearch('hello');
+    await tester.pump();
+
+    expect(search.matchCount, 2);
+    expect(search.currentIndex, 0);
+    final highlights = find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomPaint &&
+          '${widget.painter.runtimeType}' == '_HighlightPainter',
+    );
+    // Both pages with a match (1 and 3) are within the built range.
+    expect(highlights, findsNWidgets(2));
+
+    search.goToNextMatch();
+    await tester.pump();
+    expect(search.currentIndex, 1);
+    expect(controller!.currentPage, 3);
+  });
+
   testWidgets('shows the error banner for a file it cannot read', (
     tester,
   ) async {

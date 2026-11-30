@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:reader_documents/core/worker/isolate_worker.dart';
 
+import '../models/document_page_text.dart';
+import '../models/document_rect.dart';
 import 'djvu_bindings.dart';
 
 /// What [openDjvuDocument] learns about a document without decoding pages.
@@ -37,7 +40,12 @@ final class DjvuRenderException implements Exception {
 /// isolate: the handles must not be used from any other thread.
 final class DjvuDecoderState implements WorkerState {
   final Map<int, Pointer<DjvuDocHandle>> _documents = {};
+  final Map<int, List<(int, int)>> _pageSizes = {};
   var _nextId = 0;
+
+  Pointer<DjvuDocHandle> _handle(int documentId) =>
+      _documents[documentId] ??
+      (throw StateError('DjVu document $documentId is closed'));
 
   @override
   void dispose() {
@@ -45,6 +53,7 @@ final class DjvuDecoderState implements WorkerState {
       rdjvuClose(handle);
     }
     _documents.clear();
+    _pageSizes.clear();
   }
 }
 
@@ -73,6 +82,7 @@ DjvuOpenedDocument? Function(DjvuDecoderState) openDjvuDocument(String path) =>
 
       final id = state._nextId++;
       state._documents[id] = handle;
+      state._pageSizes[id] = pageSizes;
       return DjvuOpenedDocument(
         id: id,
         pageSizes: pageSizes,
@@ -92,8 +102,7 @@ void Function(DjvuDecoderState) closeDjvuDocument(int documentId) => (state) {
   int pageIndex,
   int width,
 ) => (state) {
-  final handle = state._documents[documentId];
-  if (handle == null) throw StateError('DjVu document $documentId is closed');
+  final handle = state._handle(documentId);
   final pixmap = rdjvuRender(handle, pageIndex, width);
   if (pixmap == nullptr) throw DjvuRenderException(pageIndex);
   try {
@@ -105,3 +114,39 @@ void Function(DjvuDecoderState) closeDjvuDocument(int documentId) => (state) {
     rdjvuPixmapFree(pixmap);
   }
 };
+
+/// Reads the hidden text of a page, with boxes flipped to [DocumentRect]'s
+/// bottom-left origin in source pixels.
+DocumentPageText Function(DjvuDecoderState) readDjvuPageText(
+  int documentId,
+  int pageIndex,
+) => (state) {
+  final json = rdjvuPageTextJson(state._handle(documentId), pageIndex);
+  if (json == nullptr) throw DjvuRenderException(pageIndex);
+  final String encoded;
+  try {
+    encoded = json.toDartString();
+  } finally {
+    rdjvuStringFree(json);
+  }
+  final pageHeight = state._pageSizes[documentId]![pageIndex].$2;
+  return DocumentPageText.fromLines(pageIndex + 1, [
+    for (final line in jsonDecode(encoded) as List<Object?>)
+      [
+        for (final word in (line! as List<Object?>).cast<List<Object?>>())
+          (
+            word[0]! as String,
+            _flip(
+              (word[1]! as num).toDouble(),
+              (word[2]! as num).toDouble(),
+              (word[3]! as num).toDouble(),
+              (word[4]! as num).toDouble(),
+              pageHeight.toDouble(),
+            ),
+          ),
+      ],
+  ]);
+};
+
+DocumentRect _flip(double x, double y, double w, double h, double height) =>
+    DocumentRect(x, height - y, x + w, height - y - h);

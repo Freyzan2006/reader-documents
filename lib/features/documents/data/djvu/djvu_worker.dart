@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:reader_documents/core/worker/isolate_worker.dart';
 
+import '../models/document_page_text.dart';
 import 'djvu_decoder.dart';
 
 export 'package:reader_documents/core/worker/task.dart';
@@ -77,6 +78,11 @@ final class DjvuWorker {
           rgba: raster.$3.materialize().asUint8List(),
         ),
       );
+
+  /// Reads the hidden text of a page; queued like renders and dropped with
+  /// them when the document closes.
+  Task<DocumentPageText> pageText(int documentId, int pageIndex) => _worker
+      .schedule(readDjvuPageText(documentId, pageIndex), group: documentId);
 
   void close(int documentId) {
     _worker.cancelGroup(documentId);

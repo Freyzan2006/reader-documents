@@ -8,6 +8,7 @@
   "aiTextCopiedDescription": "Вставьте его в {provider}",
   "minimapJumpToPageHint": "Перейти на страницу",
   "pdfSearchHint": "Поиск по документу",
+  "searchNoTextLayer": "В документе нет текстового слоя: это скан без распознанного текста",
   "removeHighlight": "Убрать выделение",
   "highlightAddedToast": "Выделение добавлено",
   "contextMenuNote": "Заметка",

@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import '../models/document_outline_node.dart';
+import '../models/document_page_text.dart';
+import '../text/document_text_source.dart';
 import 'djvu_worker.dart';
 
 /// An open DjVu document whose pages are decoded on demand by [worker].
-final class DjvuDocument {
+final class DjvuDocument implements DocumentTextSource {
   DjvuDocument._(this._worker, this._id, this.pageSizes, this.outline);
 
   static Future<DjvuDocument> open(DjvuWorker worker, String path) async {
@@ -26,7 +28,15 @@ final class DjvuDocument {
 
   final List<DocumentOutlineNode> outline;
 
+  @override
   int get pageCount => pageSizes.length;
+
+  @override
+  Future<DocumentPageText> pageText(int pageNumber) async {
+    if (_closed) return DocumentPageText.empty(pageNumber);
+    final text = await _worker.pageText(_id, pageNumber - 1).result;
+    return text ?? DocumentPageText.empty(pageNumber);
+  }
 
   /// Decodes page [index] (0-based) scaled to [width] pixels. A closed
   /// document renders nothing: the task completes with null.

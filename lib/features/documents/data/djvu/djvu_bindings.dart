@@ -63,5 +63,10 @@ external void rdjvuPixmapFree(Pointer<DjvuPixmapHandle> pixmap);
 )
 external Pointer<Utf8> rdjvuOutlineJson(Pointer<DjvuDocHandle> doc);
 
+@Native<Pointer<Utf8> Function(Pointer<DjvuDocHandle>, Int32)>(
+  symbol: 'rdjvu_page_text_json',
+)
+external Pointer<Utf8> rdjvuPageTextJson(Pointer<DjvuDocHandle> doc, int index);
+
 @Native<Void Function(Pointer<Utf8>)>(symbol: 'rdjvu_string_free')
 external void rdjvuStringFree(Pointer<Utf8> value);

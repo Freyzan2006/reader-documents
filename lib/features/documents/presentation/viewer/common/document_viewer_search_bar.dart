@@ -25,15 +25,24 @@ class DocumentViewerSearchBar extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         AppIconButton(icon: AppIcons.x, onPressed: onClose),
-        Expanded(
-          child: AppInput(
-            controller: controller,
-            hint: l10n.pdfSearchHint,
-            autofocus: true,
-            enabled: !(session?.isPreparing ?? false),
-            onChanged: session?.startTextSearch,
+        if (session?.hasNoText ?? false)
+          Expanded(
+            child: AppText(
+              l10n.searchNoTextLayer,
+              variant: AppTextVariant.meta,
+              maxLines: 2,
+            ),
+          )
+        else
+          Expanded(
+            child: AppInput(
+              controller: controller,
+              hint: l10n.pdfSearchHint,
+              autofocus: true,
+              enabled: !(session?.isPreparing ?? false),
+              onChanged: session?.startTextSearch,
+            ),
           ),
-        ),
         if (session?.isPreparing ?? false)
           const AppSpinner(size: AppSpinnerSize.sm),
         if (hasMatches)

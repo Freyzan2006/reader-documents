@@ -8,6 +8,7 @@
   "aiTextCopiedDescription": "Uni {provider} ga joylashtiring",
   "minimapJumpToPageHint": "Sahifaga o'tish",
   "pdfSearchHint": "Hujjatdan qidirish",
+  "searchNoTextLayer": "Hujjatda matn qatlami yo'q: bu matni tanib olinmagan skan",
   "removeHighlight": "Ta'kidlashni olib tashlash",
   "highlightAddedToast": "Belgi qo'shildi",
   "contextMenuNote": "Izoh",

@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
+import 'package:reader_documents/features/documents/data/models/document_rect.dart';
 
+import '../common/text_search_session.dart';
 import '../contract/document_viewer_controller.dart';
 import 'djvu_page_image.dart';
 import 'djvu_page_layout.dart';
@@ -19,6 +21,7 @@ class DjvuDocumentViewerController extends DocumentViewerController {
     required this.onPageChanged,
   }) {
     transform.addListener(_onTransformChanged);
+    search.addListener(notifyListeners);
   }
 
   static const _zoomStep = 0.25;
@@ -60,7 +63,11 @@ class DjvuDocumentViewerController extends DocumentViewerController {
   double get maxZoom => 5;
 
   @override
-  DocumentSearchSession? get search => null;
+  late final TextSearchSession search = TextSearchSession(
+    source: document,
+    currentPage: () => _currentPage,
+    reveal: revealRect,
+  );
 
   @override
   List<DocumentOutlineNode> get outline => document.outline;
@@ -109,6 +116,34 @@ class DjvuDocumentViewerController extends DocumentViewerController {
       -(layout.pages[index].top - margin) * zoom,
       zoom,
     );
+  }
+
+  /// Scrolls so [rect] on page [pageNumber] (in the page's source pixels,
+  /// [DocumentRect] convention) is on screen, unless it already is.
+  void revealRect(int pageNumber, DocumentRect rect) {
+    final layout = _layout;
+    if (layout == null || pageNumber < 1 || pageNumber > layout.pageCount) {
+      return;
+    }
+    final page = layout.pages[pageNumber - 1];
+    final (sourceWidth, sourceHeight) = document.pageSizes[pageNumber - 1];
+    final scale = page.width / sourceWidth;
+    final target = Rect.fromLTRB(
+      page.left + rect.left * scale,
+      page.top + (sourceHeight - rect.top) * scale,
+      page.left + rect.right * scale,
+      page.top + (sourceHeight - rect.bottom) * scale,
+    );
+    final visible = visibleRect;
+    if (visible.contains(target.topLeft) &&
+        visible.contains(target.bottomRight)) {
+      return;
+    }
+    final x = target.left >= visible.left && target.right <= visible.right
+        ? visible.left
+        : target.center.dx - visible.width / 2;
+    final y = target.top - visible.height * _readingLine;
+    _setTranslation(-x * zoom, -y * zoom, zoom);
   }
 
   @override
@@ -186,6 +221,9 @@ class DjvuDocumentViewerController extends DocumentViewerController {
   void dispose() {
     transform
       ..removeListener(_onTransformChanged)
+      ..dispose();
+    search
+      ..removeListener(notifyListeners)
       ..dispose();
     super.dispose();
   }

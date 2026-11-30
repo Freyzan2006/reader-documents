@@ -9,12 +9,13 @@ import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart'
 
 import '../common/document_loading_overlay.dart';
 import '../contract/document_viewer.dart';
+import '../common/text_search_session.dart';
 import 'djvu_document_viewer_controller.dart';
 import 'djvu_page_image.dart';
 import 'djvu_page_layout.dart';
 
 /// Shows a DjVu document as a vertical strip of pages, each decoded natively
-/// when it nears the screen. Text selection, search and highlights are not
+/// when it nears the screen. Text selection and highlights are not
 /// available yet; the callbacks for them are ignored.
 class DjvuDocumentViewer extends DocumentViewer {
   const DjvuDocumentViewer({
@@ -227,13 +228,96 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
             Positioned.fromRect(
               key: ValueKey(index),
               rect: layout.pages[index],
-              child: DjvuPageImage(
-                document: _document!,
-                pageIndex: index,
-                renderWidth: _renderWidth(index, layout.pages[index].width),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  DjvuPageImage(
+                    document: _document!,
+                    pageIndex: index,
+                    renderWidth: _renderWidth(index, layout.pages[index].width),
+                  ),
+                  _SearchHighlights(
+                    session: controller.search,
+                    pageNumber: index + 1,
+                    sourceSize: _document!.pageSizes[index],
+                  ),
+                ],
               ),
             ),
       ],
     );
   }
+}
+
+/// Search matches on one page, drawn over its image.
+class _SearchHighlights extends StatelessWidget {
+  const _SearchHighlights({
+    required this.session,
+    required this.pageNumber,
+    required this.sourceSize,
+  });
+
+  final TextSearchSession session;
+  final int pageNumber;
+  final (int, int) sourceSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tokens.palette;
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        final highlights = session.highlightsOn(pageNumber);
+        if (highlights.isEmpty) return const SizedBox.shrink();
+        return IgnorePointer(
+          child: CustomPaint(
+            painter: _HighlightPainter(
+              highlights: highlights,
+              sourceSize: sourceSize,
+              match: palette.mark,
+              active: palette.ink.withValues(alpha: 0.35),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HighlightPainter extends CustomPainter {
+  _HighlightPainter({
+    required this.highlights,
+    required this.sourceSize,
+    required this.match,
+    required this.active,
+  });
+
+  final List<DocumentMatchHighlight> highlights;
+  final (int, int) sourceSize;
+  final Color match;
+  final Color active;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (sourceWidth, sourceHeight) = sourceSize;
+    final scale = size.width / sourceWidth;
+    for (final highlight in highlights) {
+      final rect = highlight.rect;
+      canvas.drawRect(
+        Rect.fromLTRB(
+          rect.left * scale,
+          (sourceHeight - rect.top) * scale,
+          rect.right * scale,
+          (sourceHeight - rect.bottom) * scale,
+        ),
+        Paint()..color = highlight.active ? active : match,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HighlightPainter old) =>
+      old.highlights != highlights ||
+      old.match != match ||
+      old.active != active;
 }

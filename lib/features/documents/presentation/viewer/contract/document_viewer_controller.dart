@@ -3,6 +3,11 @@ import 'package:reader_documents/features/documents/data/models/document_outline
 
 abstract class DocumentSearchSession extends ChangeNotifier {
   bool get isPreparing;
+
+  /// True once preparing found no text at all, as in a scan without OCR:
+  /// there is nothing to search, which differs from finding no match.
+  bool get hasNoText => false;
+
   bool get hasMatches;
   int? get currentIndex;
   int get matchCount;

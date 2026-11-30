@@ -9,6 +9,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr::null_mut;
 
 use djvu_rs::djvu_render::{RenderOptions, render_pixmap};
+use djvu_rs::text::{Rect, TextZone, TextZoneKind};
 use djvu_rs::{DjVuBookmark, DjVuDocument, Pixmap, Rotation};
 use serde_json::{Value, json};
 
@@ -161,6 +162,94 @@ pub unsafe extern "C" fn rdjvu_outline_json(doc: *const Doc) -> *mut c_char {
     })
 }
 
+/// The hidden text of page `index` as JSON lines of words in reading order:
+/// `[[["word", x, y, w, h], ...], ...]`. Boxes are in displayed page pixels
+/// (after the page's INFO rotation), top-left origin, matching
+/// `rdjvu_page_sizes`. Returns `[]` for a page without a text layer and
+/// null on failure. Free with `rdjvu_string_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rdjvu_page_text_json(doc: *const Doc, index: i32) -> *mut c_char {
+    guard(null_mut(), || {
+        let doc = unsafe { &*doc };
+        let Ok(index) = usize::try_from(index) else {
+            return null_mut();
+        };
+        let Ok(page) = doc.inner.page(index) else {
+            return null_mut();
+        };
+        let lines = match page.text_layer() {
+            Ok(Some(layer)) => {
+                let (width, height) = (page.width() as u32, page.height() as u32);
+                let mut lines = Vec::new();
+                for zone in &layer.zones {
+                    collect_lines(zone, &mut lines);
+                }
+                lines
+                    .into_iter()
+                    .map(|line| {
+                        Value::Array(
+                            line.into_iter()
+                                .map(|(text, rect)| {
+                                    let r = rect.rotate(width, height, page.rotation());
+                                    json!([text, r.x, r.y, r.width, r.height])
+                                })
+                                .collect(),
+                        )
+                    })
+                    .collect()
+            }
+            Ok(None) => Vec::new(),
+            Err(_) => return null_mut(),
+        };
+        CString::new(Value::Array(lines).to_string())
+            .map(CString::into_raw)
+            .unwrap_or(null_mut())
+    })
+}
+
+type Word = (String, Rect);
+
+/// Groups word zones by line. A line without word zones counts as one word,
+/// and a word outside any line forms its own line, so OCR layers of every
+/// granularity yield searchable text.
+fn collect_lines(zone: &TextZone, lines: &mut Vec<Vec<Word>>) {
+    match zone.kind {
+        TextZoneKind::Line => {
+            let mut words = Vec::new();
+            for child in &zone.children {
+                collect_words(child, &mut words);
+            }
+            if words.is_empty() {
+                words.extend(word(zone));
+            }
+            if !words.is_empty() {
+                lines.push(words);
+            }
+        }
+        TextZoneKind::Word | TextZoneKind::Character => lines.extend(word(zone).map(|w| vec![w])),
+        _ => {
+            for child in &zone.children {
+                collect_lines(child, lines);
+            }
+        }
+    }
+}
+
+fn collect_words(zone: &TextZone, words: &mut Vec<Word>) {
+    if zone.kind == TextZoneKind::Word {
+        words.extend(word(zone));
+    } else {
+        for child in &zone.children {
+            collect_words(child, words);
+        }
+    }
+}
+
+fn word(zone: &TextZone) -> Option<Word> {
+    let text = zone.text.trim();
+    (!text.is_empty()).then(|| (text.to_string(), zone.rect.clone()))
+}
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rdjvu_string_free(value: *mut c_char) {
     if !value.is_null() {
@@ -200,7 +289,44 @@ fn bookmark_page(url: &str, page_ids: &[String], page_count: usize) -> Option<us
 
 #[cfg(test)]
 mod tests {
-    use super::bookmark_page;
+    use super::{bookmark_page, collect_lines};
+    use djvu_rs::text::{Rect, TextZone, TextZoneKind};
+
+    fn zone(kind: TextZoneKind, text: &str, children: Vec<TextZone>) -> TextZone {
+        let rect = Rect { x: 0, y: 0, width: 1, height: 1 };
+        TextZone { kind, rect, text: text.into(), children }
+    }
+
+    fn words_of(root: &TextZone) -> Vec<Vec<String>> {
+        let mut lines = Vec::new();
+        collect_lines(root, &mut lines);
+        lines.into_iter().map(|l| l.into_iter().map(|w| w.0).collect()).collect()
+    }
+
+    #[test]
+    fn groups_words_by_line_and_trims_them() {
+        let line = zone(
+            TextZoneKind::Line,
+            "a b ",
+            vec![zone(TextZoneKind::Word, "a ", vec![]), zone(TextZoneKind::Word, " b", vec![])],
+        );
+        let page = zone(TextZoneKind::Page, "", vec![zone(TextZoneKind::Region, "", vec![line])]);
+        assert_eq!(words_of(&page), vec![vec!["a", "b"]]);
+    }
+
+    #[test]
+    fn a_line_without_words_is_one_word_and_a_stray_word_is_a_line() {
+        let page = zone(
+            TextZoneKind::Page,
+            "",
+            vec![
+                zone(TextZoneKind::Line, "whole line", vec![]),
+                zone(TextZoneKind::Word, "stray", vec![]),
+                zone(TextZoneKind::Line, "   ", vec![]),
+            ],
+        );
+        assert_eq!(words_of(&page), vec![vec!["whole line"], vec!["stray"]]);
+    }
 
     #[test]
     fn resolves_numeric_bookmarks() {

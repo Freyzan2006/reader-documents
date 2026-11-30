@@ -15,6 +15,7 @@
   },
   "minimapJumpToPageHint": "Go to page",
   "pdfSearchHint": "Search in document",
+  "searchNoTextLayer": "This document has no text layer: it is a scan without recognized text",
   "removeHighlight": "Remove Highlight",
   "highlightAddedToast": "Highlight added",
   "contextMenuNote": "Note",

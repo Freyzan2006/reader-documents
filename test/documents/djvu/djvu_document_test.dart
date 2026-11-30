@@ -81,6 +81,27 @@ void main() {
       expect(await document.renderPage(0, 100).result, isNull);
     });
 
+    test(
+      'reads page text with word boxes flipped to a bottom-left origin',
+      () async {
+        final document = await DjvuDocument.open(worker, _fixture);
+
+        final first = await document.pageText(1);
+        expect(first.pageNumber, 1);
+        expect(first.text, 'Hello DjVu world\nПривет мир');
+        final hello = first.words.first.rect;
+        expect(
+          (hello.left, hello.top, hello.right, hello.bottom),
+          (10, 290, 60, 270),
+        );
+        expect(first.words.last.line, 1);
+
+        expect((await document.pageText(2)).text, isEmpty);
+        expect((await document.pageText(3)).text, 'hello again');
+        document.close();
+      },
+    );
+
     test('rejects a file that is not DjVu', () {
       expect(
         DjvuDocument.open(worker, 'test/fixtures/docx/lists.docx'),
