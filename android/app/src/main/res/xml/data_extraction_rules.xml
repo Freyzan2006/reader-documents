@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Only what is listed is copied.
+
+     Cloud backup keeps the reading data (highlights, bookmarks, progress,
+     tags, settings: a few KB in shared preferences) and leaves out the
+     documents themselves: with them the app would pass the 25 MB Auto Backup
+     quota, and Android then backs up nothing at all. Data is keyed by file
+     name, so re-adding a document brings its highlights back.
+
+     A device-to-device transfer has no quota and also moves the library.
+     Caches (converted PDFs, downloads in progress) are never copied. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <include domain="root" path="app_flutter/documents/" />
+    </device-transfer>
+</data-extraction-rules>

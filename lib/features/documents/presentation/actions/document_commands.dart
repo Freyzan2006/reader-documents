@@ -40,14 +40,26 @@ abstract final class DocumentCommands {
     );
   }
 
-  static Future<void> importDocument(WidgetRef ref) async {
+  static Future<void> importDocument(WidgetRef ref) => _pickAndImport(ref);
+
+  /// Imports a picked document and immediately opens it, unlike the regular
+  /// import used by the FAB and side menu, which only adds it to Documents.
+  static Future<void> importAndOpen(BuildContext context, WidgetRef ref) async {
+    final file = await _pickAndImport(ref);
+    if (file == null || !context.mounted) return;
+    await open(context, ref, file);
+  }
+
+  static Future<DocumentFile?> _pickAndImport(WidgetRef ref) async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf', 'docx', 'djvu'],
     );
     final path = file?.path;
-    if (path == null) return;
-    await ref.read(documentsProvider.notifier).import(path);
+    if (path == null) return null;
+    return ref
+        .read(documentsProvider.notifier)
+        .import(path, consumeSource: true);
   }
 
   /// Sets the library filter to just [tag] and switches to the Documents

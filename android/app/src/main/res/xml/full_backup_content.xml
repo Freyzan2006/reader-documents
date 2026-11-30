@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older; see data_extraction_rules.xml. These versions use
+     one rule set for cloud backup and device transfer, so the documents are
+     left out of both to stay under the Auto Backup quota. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+</full-backup-content>

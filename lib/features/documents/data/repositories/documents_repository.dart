@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:reader_documents/core/storage/directory_file_store.dart';
 
 import '../models/document_file.dart';
@@ -43,34 +44,88 @@ class DocumentsRepository extends DirectoryFileStore {
     return files;
   }
 
-  /// Copies [sourcePath] into the library. With [uniqueName] an existing
-  /// file of the same name is kept and the copy becomes `name (2).ext`.
+  /// Copies [sourcePath] into the library and returns the document.
+  ///
+  /// A file of the same name is never overwritten: if it holds the same
+  /// bytes the existing document is returned as is, keeping its highlights
+  /// and progress; otherwise the copy becomes `name (2).ext`.
+  ///
+  /// With [consumeSource] the source is deleted afterwards when it is a
+  /// temporary copy in the app's cache, as the file picker and the share
+  /// sheet make; a file anywhere else is never touched.
   Future<DocumentFile> import(
     String sourcePath, {
-    bool uniqueName = false,
+    bool consumeSource = false,
   }) async {
     final dir = await resolveDirectory();
-    final name = p.basename(sourcePath);
-    final destinationPath = uniqueName
-        ? await _freePath(dir, name)
-        : p.join(dir.path, name);
-    final copied = await File(sourcePath).copy(destinationPath);
-    final stat = await copied.stat();
-    final extension = p
-        .extension(copied.path)
-        .replaceFirst('.', '')
-        .toLowerCase();
+    final source = File(sourcePath);
+    final existing = File(p.join(dir.path, p.basename(sourcePath)));
+    final File document;
+    if (p.equals(source.path, existing.path) ||
+        await _sameContent(source, existing)) {
+      document = existing;
+    } else {
+      document = await source.copy(
+        await _freePath(dir, p.basename(sourcePath)),
+      );
+    }
+    if (consumeSource && !p.equals(source.path, document.path)) {
+      await _deleteIfTemporary(source);
+    }
+    return _describe(document);
+  }
 
+  Future<void> delete(String path) => File(path).delete();
+
+  static Future<DocumentFile> _describe(File file) async {
+    final stat = await file.stat();
+    final extension = p.extension(file.path).replaceFirst('.', '');
     return DocumentFile(
-      path: copied.path,
-      name: p.basename(copied.path),
-      type: documentTypeFromExtension(extension),
+      path: file.path,
+      name: p.basename(file.path),
+      type: documentTypeFromExtension(extension.toLowerCase()),
       sizeBytes: stat.size,
       modifiedAt: stat.modified,
     );
   }
 
-  Future<void> delete(String path) => File(path).delete();
+  static Future<bool> _sameContent(File a, File b) async {
+    if (!await b.exists() || await a.length() != await b.length()) {
+      return false;
+    }
+    const chunk = 1 << 20;
+    final left = await a.open();
+    final right = await b.open();
+    try {
+      while (true) {
+        final x = await left.read(chunk);
+        final y = await right.read(chunk);
+        if (x.isEmpty) return y.isEmpty;
+        if (x.length != y.length) return false;
+        for (var i = 0; i < x.length; i++) {
+          if (x[i] != y[i]) return false;
+        }
+      }
+    } finally {
+      await left.close();
+      await right.close();
+    }
+  }
+
+  static Future<void> _deleteIfTemporary(File source) async {
+    final cache = await getTemporaryDirectory();
+    if (!p.isWithin(cache.path, source.path)) return;
+    try {
+      await source.delete();
+      // The file picker puts each copy in a folder of its own.
+      final folder = source.parent;
+      if (p.isWithin(cache.path, folder.path) && await folder.list().isEmpty) {
+        await folder.delete();
+      }
+    } on FileSystemException {
+      // A leftover copy only costs space until the cache is cleared.
+    }
+  }
 
   static Future<String> _freePath(Directory dir, String name) async {
     final base = p.basenameWithoutExtension(name);

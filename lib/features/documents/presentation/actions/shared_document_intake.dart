@@ -64,7 +64,7 @@ abstract final class SharedDocumentIntake {
       try {
         final file = await ref
             .read(documentsProvider.notifier)
-            .import(item.path);
+            .import(item.path, consumeSource: true);
         if (!context.mounted) return false;
 
         onBeforeNavigate();

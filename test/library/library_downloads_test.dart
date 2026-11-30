@@ -27,7 +27,7 @@ class _RecordingDocumentsNotifier extends DocumentsNotifier {
   @override
   Future<DocumentFile> import(
     String sourcePath, {
-    bool uniqueName = false,
+    bool consumeSource = false,
   }) async {
     imported.add(sourcePath);
     return DocumentFile(

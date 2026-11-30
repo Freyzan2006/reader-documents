@@ -2,19 +2,22 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'document_keys.dart';
+
 /// Base for repositories that persist one JSON-encodable value per document,
-/// keyed by the document's file path.
+/// keyed by the document (see [DocumentKeys]).
 ///
 /// A subclass only describes its key prefix and how to convert [T] to/from
 /// the JSON-encodable structure (a [Map], [List], or primitive) via [encode]
 /// and [decode] — storage, key-building, and the load/save/clear surface are
 /// handled here once, so every per-document JSON store in the app follows
 /// the same shape instead of reimplementing SharedPreferences plumbing.
-abstract class JsonDocumentStore<T> {
+abstract class JsonDocumentStore<T> implements DocumentScopedStore {
   const JsonDocumentStore();
 
   /// Prefix distinguishing this store's keys from other stores' in
   /// SharedPreferences. Must be unique per subclass.
+  @override
   String get keyPrefix;
 
   /// Converts [value] to a JSON-encodable structure.
@@ -37,6 +40,7 @@ abstract class JsonDocumentStore<T> {
     await prefs.setString(_keyFor(documentPath), jsonEncode(encode(value)));
   }
 
+  @override
   Future<void> clear(String documentPath) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyFor(documentPath));
@@ -50,10 +54,13 @@ abstract class JsonDocumentStore<T> {
       if (!key.startsWith(keyPrefix)) continue;
       final raw = prefs.getString(key);
       if (raw == null) continue;
-      result[key.substring(keyPrefix.length)] = decode(jsonDecode(raw));
+      result[DocumentKeys.pathOf(key.substring(keyPrefix.length))] = decode(
+        jsonDecode(raw),
+      );
     }
     return result;
   }
 
-  String _keyFor(String documentPath) => '$keyPrefix$documentPath';
+  String _keyFor(String documentPath) =>
+      '$keyPrefix${DocumentKeys.keyOf(documentPath)}';
 }

@@ -99,7 +99,7 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
           );
       final document = await ref
           .read(documentsProvider.notifier)
-          .import(temporary.path, uniqueName: true);
+          .import(temporary.path);
       _update(
         key,
         (download) => download.copyWith(

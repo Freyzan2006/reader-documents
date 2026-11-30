@@ -34,6 +34,15 @@ grounded in what was actually verified in this codebase — not guessed.
 - DOCX files are converted to PDF locally by `docx_creator` (its
   file/bytes APIs only) and cached in the app-private support directory.
   No WebView, remote converter or document URL is used.
+- DjVu files are decoded on the device by a bundled native library
+  (`rust/`, built from the MIT-licensed `djvu-rs`). It reads only the file
+  it is given and makes no network calls; it adds no permission.
+- Android backup is limited by `res/xml/data_extraction_rules.xml` and
+  `full_backup_content.xml`: Google's Auto Backup gets only the shared
+  preferences (reading data and settings); a device-to-device transfer also
+  moves the documents. Auto Backup is Android's own service, to the user's
+  Google account, not a transfer to the developer, so Play does not count
+  it as collection; no answer below changes because of it.
 
 Per Play's own Data Safety definition, "collection" means data
 **transmitted off the device**. Purely on-device storage (your
