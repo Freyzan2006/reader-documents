@@ -11,7 +11,8 @@ use std::ptr::null_mut;
 use djvu_rs::djvu_render::{RenderOptions, render_pixmap};
 use djvu_rs::djvu_tile::render_tile;
 use djvu_rs::text::{Rect, TextZone, TextZoneKind};
-use djvu_rs::{DjVuBookmark, DjVuDocument, Pixmap, Rotation};
+use djvu_rs::djvu_document::MmapDocument;
+use djvu_rs::{DjVuBookmark, Pixmap, Rotation};
 use serde_json::{Value, json};
 
 /// Decoded layers kept across renders, so scrolling back to a page does not
@@ -19,7 +20,10 @@ use serde_json::{Value, json};
 const RENDER_CACHE_BYTES: usize = 48 * 1024 * 1024;
 
 pub struct Doc {
-    inner: DjVuDocument,
+    /// Memory-mapped, so a large book is paged in from disk as pages are
+    /// read instead of being copied into memory whole. The app never
+    /// rewrites a file in its library, which the mapping requires.
+    inner: MmapDocument,
     /// Page index of every page component id, for `#<id>` bookmark URLs.
     page_ids: Vec<String>,
 }
@@ -37,10 +41,7 @@ pub unsafe extern "C" fn rdjvu_open(path: *const c_char) -> *mut Doc {
             return null_mut();
         }
         let path = unsafe { CStr::from_ptr(path) }.to_string_lossy().into_owned();
-        let Ok(bytes) = std::fs::read(&path) else {
-            return null_mut();
-        };
-        let Ok(inner) = DjVuDocument::parse(&bytes) else {
+        let Ok(inner) = MmapDocument::open(&path) else {
             return null_mut();
         };
         if inner.page_count() == 0 {
