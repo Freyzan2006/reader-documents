@@ -84,15 +84,17 @@ void main() {
       document.close();
     });
 
-    test('a cancelled render completes with null', () async {
+    test('cancelling a render settles it without failing', () async {
       final document = await DjvuDocument.open(worker, _fixture);
       final jobs = [for (var i = 0; i < 3; i++) document.renderPage(i, 400)];
       jobs.first.cancel();
 
+      // A render the worker already started still finishes, so the
+      // cancelled one is null or a page; queue order and dropping are
+      // covered deterministically by IsolateWorker's tests.
       final results = await Future.wait(jobs.map((job) => job.result));
-      // The newest request runs first; the cancelled one never renders.
-      expect(results.first, isNull);
-      expect(results.last, isNotNull);
+      expect(results.first, anyOf(isNull, isA<DjvuRaster>()));
+      expect(results.skip(1), everyElement(isA<DjvuRaster>()));
       document.close();
     });
 

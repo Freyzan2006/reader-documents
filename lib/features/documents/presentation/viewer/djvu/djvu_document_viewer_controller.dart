@@ -118,22 +118,68 @@ class DjvuDocumentViewerController extends DocumentViewerController {
     );
   }
 
-  /// Scrolls so [rect] on page [pageNumber] (in the page's source pixels,
-  /// [DocumentRect] convention) is on screen, unless it already is.
-  void revealRect(int pageNumber, DocumentRect rect) {
+  /// Where [viewportPoint] (relative to the viewer) lies in the document.
+  Offset toDocument(Offset viewportPoint) {
+    final translation = transform.value.getTranslation();
+    return (viewportPoint - Offset(translation.x, translation.y)) / zoom;
+  }
+
+  /// Where [rect], in document coordinates, lies relative to the viewer.
+  Rect toViewport(Rect rect) {
+    final translation = transform.value.getTranslation();
+    final offset = Offset(translation.x, translation.y);
+    return Rect.fromPoints(
+      rect.topLeft * zoom + offset,
+      rect.bottomRight * zoom + offset,
+    );
+  }
+
+  /// The page (1-based) under [documentPoint], if any.
+  int? pageAt(Offset documentPoint) {
     final layout = _layout;
-    if (layout == null || pageNumber < 1 || pageNumber > layout.pageCount) {
-      return;
-    }
-    final page = layout.pages[pageNumber - 1];
-    final (sourceWidth, sourceHeight) = document.pageSizes[pageNumber - 1];
-    final scale = page.width / sourceWidth;
-    final target = Rect.fromLTRB(
+    if (layout == null || layout.pageCount == 0) return null;
+    final index = layout.pageAt(documentPoint.dy);
+    final page = layout.pages[index];
+    return page.inflate(page.width * 0.02).contains(documentPoint)
+        ? index + 1
+        : null;
+  }
+
+  /// [documentPoint] in page [pageNumber]'s own units ([DocumentRect]
+  /// convention: source pixels, origin at the bottom left).
+  (double, double) toPage(int pageNumber, Offset documentPoint) {
+    final (page, scale, sourceHeight) = _pageGeometry(pageNumber);
+    return (
+      (documentPoint.dx - page.left) / scale,
+      sourceHeight - (documentPoint.dy - page.top) / scale,
+    );
+  }
+
+  /// [rect], in page [pageNumber]'s own units, in document coordinates.
+  Rect fromPage(int pageNumber, DocumentRect rect) {
+    final (page, scale, sourceHeight) = _pageGeometry(pageNumber);
+    return Rect.fromLTRB(
       page.left + rect.left * scale,
       page.top + (sourceHeight - rect.top) * scale,
       page.left + rect.right * scale,
       page.top + (sourceHeight - rect.bottom) * scale,
     );
+  }
+
+  (Rect, double, int) _pageGeometry(int pageNumber) {
+    final page = _layout!.pages[pageNumber - 1];
+    final (sourceWidth, sourceHeight) = document.pageSizes[pageNumber - 1];
+    return (page, page.width / sourceWidth, sourceHeight);
+  }
+
+  /// Scrolls so [rect] on page [pageNumber] (in the page's own units) is on
+  /// screen, unless it already is.
+  void revealRect(int pageNumber, DocumentRect rect) {
+    final layout = _layout;
+    if (layout == null || pageNumber < 1 || pageNumber > layout.pageCount) {
+      return;
+    }
+    final target = fromPage(pageNumber, rect);
     final visible = visibleRect;
     if (visible.contains(target.topLeft) &&
         visible.contains(target.bottomRight)) {

@@ -1,23 +1,26 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_document.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_worker.dart';
+import 'package:reader_documents/features/documents/data/models/document_page_text.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
 
 import '../common/document_loading_overlay.dart';
 import '../contract/document_viewer.dart';
-import '../common/text_search_session.dart';
+import '../common/page_text_selection.dart';
 import 'djvu_document_viewer_controller.dart';
 import 'djvu_page_image.dart';
 import 'djvu_page_layout.dart';
+import 'djvu_page_marks.dart';
+import 'djvu_selection_overlay.dart';
 import 'djvu_tiles.dart';
 
 /// Shows a DjVu document as a vertical strip of pages, each decoded natively
-/// when it nears the screen. Text selection and highlights are not
-/// available yet; the callbacks for them are ignored.
+/// when it nears the screen. A long press selects text on one page.
 class DjvuDocumentViewer extends DocumentViewer {
   const DjvuDocumentViewer({
     required super.file,
@@ -61,6 +64,12 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
   Size? _viewport;
   var _readyReported = false;
   var _gestureActive = false;
+
+  final _selection = PageTextSelectionController();
+
+  /// The page a long press started on, while its finger is down.
+  DocumentPageText? _pressedPage;
+  var _pressing = false;
 
   /// The zoom tiles are decoded for; it follows the live zoom only when a
   /// gesture ends, so a pinch does not queue tiles per frame.
@@ -111,6 +120,7 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
       ?..removeListener(_onControllerChanged)
       ..dispose();
     _document?.close();
+    _selection.dispose();
     super.dispose();
   }
 
@@ -189,9 +199,13 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
             _scheduleGeometry(pages, viewport);
           }
 
-          return GestureDetector(
+          final viewer = GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: widget.onBackgroundTap,
+            onTap: _onTap,
+            onLongPressStart: _onLongPressStart,
+            onLongPressMoveUpdate: _onLongPressMove,
+            onLongPressEnd: (_) => _endPress(),
+            onLongPressCancel: _endPress,
             child: InteractiveViewer(
               transformationController: controller.transform,
               constrained: false,
@@ -209,9 +223,83 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
               ),
             ),
           );
+          return Stack(
+            children: [
+              Positioned.fill(child: viewer),
+              Positioned.fill(
+                child: DjvuSelectionOverlay(
+                  controller: controller,
+                  selection: _selection,
+                  showMenu: !_pressing,
+                  buildMenu: (context, selection) => widget.buildContextMenu(
+                    context,
+                    selection,
+                    _selection.clear,
+                  ),
+                  onDragEdge: _dragEdge,
+                  onDragEnd: () {},
+                ),
+              ),
+            ],
+          );
         },
       ),
     );
+  }
+
+  void _onTap() {
+    if (_selection.value != null) {
+      _selection.clear();
+    } else {
+      widget.onBackgroundTap();
+    }
+  }
+
+  Future<void> _onLongPressStart(LongPressStartDetails details) async {
+    final controller = _controller!;
+    final point = controller.toDocument(details.localPosition);
+    final pageNumber = controller.pageAt(point);
+    if (pageNumber == null) return;
+    setState(() => _pressing = true);
+    final text = await _document!.pageText(pageNumber);
+    if (!mounted) return;
+    final (x, y) = controller.toPage(pageNumber, point);
+    final reach = _document!.pageSizes[pageNumber - 1].$1 * 0.01;
+    final word = text.wordAt(x, y, reach: reach);
+    if (word == null) {
+      _selection.clear();
+      return;
+    }
+    _pressedPage = _pressing ? text : null;
+    _selection.selectWord(text, word);
+    unawaited(HapticFeedback.selectionClick());
+  }
+
+  void _onLongPressMove(LongPressMoveUpdateDetails details) {
+    final page = _pressedPage;
+    final offset = page == null ? null : _offsetAt(page, details.localPosition);
+    if (offset != null) _selection.extendTo(offset);
+  }
+
+  void _endPress() {
+    _pressedPage = null;
+    if (_pressing) setState(() => _pressing = false);
+  }
+
+  SelectionEdge _dragEdge(SelectionEdge edge, Offset point) {
+    final selected = _selection.value;
+    final offset = selected == null ? null : _offsetAt(selected.page, point);
+    return offset == null ? edge : _selection.moveEdge(edge, offset);
+  }
+
+  /// The caret offset in [page] nearest to [viewportPoint].
+  int? _offsetAt(DocumentPageText page, Offset viewportPoint) {
+    final controller = _controller!;
+    final (x, y) = controller.toPage(
+      page.pageNumber,
+      controller.toDocument(viewportPoint),
+    );
+    return page.offsetAt(x, y);
   }
 
   Widget _buildPages(
@@ -249,10 +337,12 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
                     tileArea,
                     pixelRatio,
                   ),
-                  _SearchHighlights(
-                    session: controller.search,
+                  DjvuPageMarks(
                     pageNumber: index + 1,
                     sourceSize: _document!.pageSizes[index],
+                    highlights: widget.highlights,
+                    selection: _selection,
+                    search: controller.search,
                   ),
                 ],
               ),
@@ -293,77 +383,4 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
         ),
     ];
   }
-}
-
-/// Search matches on one page, drawn over its image.
-class _SearchHighlights extends StatelessWidget {
-  const _SearchHighlights({
-    required this.session,
-    required this.pageNumber,
-    required this.sourceSize,
-  });
-
-  final TextSearchSession session;
-  final int pageNumber;
-  final (int, int) sourceSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.tokens.palette;
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) {
-        final highlights = session.highlightsOn(pageNumber);
-        if (highlights.isEmpty) return const SizedBox.shrink();
-        return IgnorePointer(
-          child: CustomPaint(
-            painter: _HighlightPainter(
-              highlights: highlights,
-              sourceSize: sourceSize,
-              match: palette.mark,
-              active: palette.ink.withValues(alpha: 0.35),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _HighlightPainter extends CustomPainter {
-  _HighlightPainter({
-    required this.highlights,
-    required this.sourceSize,
-    required this.match,
-    required this.active,
-  });
-
-  final List<DocumentMatchHighlight> highlights;
-  final (int, int) sourceSize;
-  final Color match;
-  final Color active;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (sourceWidth, sourceHeight) = sourceSize;
-    final scale = size.width / sourceWidth;
-    for (final highlight in highlights) {
-      final rect = highlight.rect;
-      canvas.drawRect(
-        Rect.fromLTRB(
-          rect.left * scale,
-          (sourceHeight - rect.top) * scale,
-          rect.right * scale,
-          (sourceHeight - rect.bottom) * scale,
-        ),
-        Paint()..color = highlight.active ? active : match,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HighlightPainter old) =>
-      old.highlights != highlights ||
-      old.match != match ||
-      old.active != active;
 }

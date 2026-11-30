@@ -31,11 +31,26 @@ final class DjvuDocument implements DocumentTextSource {
   @override
   int get pageCount => pageSizes.length;
 
+  final Map<int, Future<DocumentPageText>> _texts = {};
+
+  /// Read once per page and shared by search and selection. A failed or
+  /// cancelled read is not kept, so the next request tries again.
   @override
-  Future<DocumentPageText> pageText(int pageNumber) async {
-    if (_closed) return DocumentPageText.empty(pageNumber);
-    final text = await _worker.pageText(_id, pageNumber - 1).result;
-    return text ?? DocumentPageText.empty(pageNumber);
+  Future<DocumentPageText> pageText(int pageNumber) {
+    if (_closed) return Future.value(DocumentPageText.empty(pageNumber));
+    return _texts[pageNumber] ??= _readText(pageNumber);
+  }
+
+  Future<DocumentPageText> _readText(int pageNumber) async {
+    try {
+      final text = await _worker.pageText(_id, pageNumber - 1).result;
+      if (text != null) return text;
+      _texts.remove(pageNumber);
+      return DocumentPageText.empty(pageNumber);
+    } catch (_) {
+      _texts.remove(pageNumber);
+      rethrow;
+    }
   }
 
   /// Decodes page [index] (0-based) scaled to [width] pixels. A closed

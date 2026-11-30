@@ -1,10 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/djvu/djvu_workers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_highlight.dart';
+import 'package:reader_documents/features/documents/data/models/document_rect.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/contract/document_text_selection.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/contract/document_viewer.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/contract/document_viewer_controller.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/djvu/djvu_document_viewer.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/djvu/djvu_page_image.dart';
@@ -18,6 +22,9 @@ DjvuDocumentViewer _viewer({
   required ValueChanged<DocumentViewerController> onReady,
   required List<int?> pages,
   int initialPage = 1,
+  ValueListenable<List<DocumentHighlight>>? highlights,
+  DocumentContextMenuBuilder? buildContextMenu,
+  DocumentBackgroundTapHandler? onBackgroundTap,
   Key? key,
 }) => DjvuDocumentViewer(
   key: key,
@@ -29,12 +36,12 @@ DjvuDocumentViewer _viewer({
     modifiedAt: DateTime(2026),
   ),
   initialPageNumber: initialPage,
-  highlights: ValueNotifier(const <DocumentHighlight>[]),
+  highlights: highlights ?? ValueNotifier(const <DocumentHighlight>[]),
   onPageChanged: pages.add,
   onReady: onReady,
-  onBackgroundTap: () => true,
+  onBackgroundTap: onBackgroundTap ?? () => true,
   passwordProvider: () async => null,
-  buildContextMenu: (_, _, _) => null,
+  buildContextMenu: buildContextMenu ?? (_, _, _) => null,
   buildMagnifier: (_, content, _) => content,
   buildErrorBanner: (_, {required isPasswordProtected, required onBack}) =>
       const Text('error'),
@@ -138,7 +145,7 @@ void main() {
     final highlights = find.byWidgetPredicate(
       (widget) =>
           widget is CustomPaint &&
-          '${widget.painter.runtimeType}' == '_HighlightPainter',
+          '${widget.painter.runtimeType}' == '_MarksPainter',
     );
     // Both pages with a match (1 and 3) are within the built range.
     expect(highlights, findsNWidgets(2));
@@ -179,6 +186,116 @@ void main() {
     await controller!.setZoom(1);
     await _settle(tester);
     expect(tiles, findsNothing);
+  });
+
+  group('text selection', () {
+    // In a 400×600 window page 1 (200×300 source px) is drawn 384 wide at
+    // (8, 8): 1.92 screen px per source px. "Hello" spans source x 10..60,
+    // y 10..30; "world" ends at x 180.
+    Offset screen(double x, double y) => Offset(8 + x * 1.92, 8 + y * 1.92);
+
+    Future<DocumentTextSelection? Function()> pumpSelectable(
+      WidgetTester tester, {
+      List<int>? taps,
+      ValueListenable<List<DocumentHighlight>>? highlights,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(400, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      DocumentTextSelection? latest;
+      await pumpTestApp(
+        tester,
+        _viewer(
+          path: _fixture,
+          pages: [],
+          onReady: (_) {},
+          highlights: highlights,
+          onBackgroundTap: () {
+            taps?.add(1);
+            return true;
+          },
+          buildContextMenu: (_, selection, _) {
+            latest = selection;
+            return const Text('menu');
+          },
+        ),
+      );
+      await _settle(tester);
+      return () => latest;
+    }
+
+    testWidgets('a long press selects a word and opens the menu', (
+      tester,
+    ) async {
+      final selection = await pumpSelectable(tester);
+
+      await tester.longPressAt(screen(30, 20));
+      await _settle(tester);
+
+      expect(find.text('menu'), findsOneWidget);
+      expect(await selection()!.getSelectedText(), 'Hello');
+      final draft = selection()!.highlightDraft!;
+      expect((draft.pageNumber, draft.startIndex, draft.endIndex), (1, 0, 5));
+    });
+
+    testWidgets('a handle drags the selection to another word', (tester) async {
+      final selection = await pumpSelectable(tester);
+      await tester.longPressAt(screen(30, 20));
+      await _settle(tester);
+
+      // The end handle hangs below the end of "Hello".
+      final handle = screen(60, 30) + const Offset(0, 10);
+      await tester.dragFrom(handle, Offset(screen(185, 0).dx - handle.dx, 0));
+      await _settle(tester);
+
+      expect(await selection()!.getSelectedText(), 'Hello DjVu world');
+    });
+
+    testWidgets('a tap clears the selection instead of toggling the bars', (
+      tester,
+    ) async {
+      final taps = <int>[];
+      await pumpSelectable(tester, taps: taps);
+      await tester.longPressAt(screen(30, 20));
+      await _settle(tester);
+
+      await tester.tapAt(screen(100, 200));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('menu'), findsNothing);
+      expect(taps, isEmpty);
+
+      await tester.tapAt(screen(100, 200));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(taps, [1]);
+    });
+
+    testWidgets('paints saved highlights of the page', (tester) async {
+      final highlights = ValueNotifier([
+        DocumentHighlight(
+          id: 'h',
+          pageNumber: 1,
+          startIndex: 0,
+          endIndex: 5,
+          rects: const [DocumentRect(10, 290, 60, 270)],
+          color: DocumentHighlightColor.green,
+          text: 'Hello',
+          createdAt: DateTime(2026),
+        ),
+      ]);
+      await pumpSelectable(tester, highlights: highlights);
+
+      final marks = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            '${widget.painter.runtimeType}' == '_MarksPainter',
+      );
+      expect(marks, findsOneWidget);
+
+      highlights.value = const [];
+      await tester.pump();
+      expect(marks, findsNothing);
+    });
   });
 
   testWidgets('shows the error banner for a file it cannot read', (

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'document_rect.dart';
 
 /// A word of [DocumentPageText]: its span in [DocumentPageText.text] and its
@@ -85,5 +87,38 @@ final class DocumentPageText {
       }
     }
     return rects;
+  }
+
+  /// The word whose box contains ([x], [y]), in page units with the origin
+  /// at the bottom left; or, within [reach] of a box, the nearest word.
+  DocumentTextWord? wordAt(double x, double y, {double reach = 0}) {
+    DocumentTextWord? nearest;
+    var best = double.infinity;
+    for (final word in words) {
+      final distance = _distance(word.rect, x, y);
+      if (distance < best) {
+        best = distance;
+        nearest = word;
+      }
+    }
+    return best <= reach ? nearest : null;
+  }
+
+  /// The text offset closest to ([x], [y]): the caret position before or
+  /// after the nearest character of the nearest word, assuming evenly wide
+  /// characters. Null for a page without words.
+  int? offsetAt(double x, double y) {
+    final word = wordAt(x, y, reach: double.infinity);
+    if (word == null) return null;
+    final rect = word.rect;
+    final width = rect.right - rect.left;
+    final share = width <= 0 ? 0.0 : ((x - rect.left) / width).clamp(0.0, 1.0);
+    return word.start + (share * (word.end - word.start)).round();
+  }
+
+  static double _distance(DocumentRect rect, double x, double y) {
+    final dx = math.max(0.0, math.max(rect.left - x, x - rect.right));
+    final dy = math.max(0.0, math.max(rect.bottom - y, y - rect.top));
+    return math.sqrt(dx * dx + dy * dy);
   }
 }

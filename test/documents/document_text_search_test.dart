@@ -33,6 +33,21 @@ void main() {
       ]);
     });
 
+    test('finds the word under a point, or the nearest within reach', () {
+      expect(page.wordAt(70, 95)?.start, 6);
+      expect(page.wordAt(55, 95), isNull);
+      expect(page.wordAt(55, 95, reach: 6)?.start, 0);
+      expect(page.wordAt(500, 500, reach: double.infinity)?.start, 6);
+    });
+
+    test('maps a point to the nearest caret offset', () {
+      expect(page.offsetAt(0, 95), 0);
+      expect(page.offsetAt(20, 95), 2);
+      expect(page.offsetAt(99, 95), 10);
+      expect(page.offsetAt(30, 75), 14);
+      expect(const DocumentPageText.empty(1).offsetAt(0, 0), isNull);
+    });
+
     test('gives a partial word its share of the width', () {
       final rect = page.rectsForRange(1, 3).single;
       expect((rect.left, rect.right), (10.0, 30.0));
