@@ -86,58 +86,102 @@
 
   <section lang="en">
     <h1>Privacy Policy — MDocumentsManager</h1>
-    <p class="updated">Last updated: September 27, 2026</p>
+    <p class="updated">Last updated: November 30, 2026</p>
 
-    <p>MDocumentsManager ("the app") is a local document reader and
-    organizer for Android. This policy explains, plainly, what the app
-    does and does not do with your data.</p>
+    <p>MDocumentsManager ("the app") is a document reader and organizer
+    for Android that works on your device. This policy explains, plainly,
+    what the app does and does not do with your data.</p>
 
     <h2>Summary</h2>
-    <p>The app does not collect, transmit, or share any personal data.
-    Everything you import, tag, or annotate stays on your device. The
-    app has no account system, no backend server, no analytics SDK, and
-    no advertising SDK.</p>
-
-    <h2>What's stored, and where</h2>
-    <p>The following is stored only in the app's local storage on your
-    device, and is never transmitted anywhere:</p>
+    <p>The app has no account system, no backend server of ours, and no
+    analytics, crash-reporting or advertising SDK. Your documents,
+    highlights, notes and reading progress stay on your device. Data
+    leaves the device only in the three cases below, each started by you
+    or by your own Android settings:</p>
     <ul>
-      <li>Documents you import into the app's library</li>
-      <li>Tags, favorites, and rename history you create</li>
-      <li>Highlights and annotations you add to a document</li>
-      <li>Reading progress (last page read) per document</li>
-      <li>App preferences: theme, language, and an optional profile
-        name/email you may type in Settings for your own display
-        purposes — this is never sent anywhere, including to us</li>
+      <li>searching and downloading books in the <strong>Library</strong>
+        tab;</li>
+      <li>opening selected text in a translation, search or AI service of
+        your choice;</li>
+      <li>Android's own backup to your Google account.</li>
     </ul>
 
-    <h2>Permissions</h2>
-    <p>The app's release build declares no runtime (dangerous) Android
-    permissions. Importing a document, opening a file from another app,
-    and sharing a document all use Android's built-in file picker and
-    share sheet, scoped to the specific file you choose — the app never
-    requests broad storage access.</p>
+    <h2>What's stored on your device</h2>
+    <p>Kept only in the app's private storage on your device:</p>
+    <ul>
+      <li>Documents you import or download (PDF, DOCX, DjVu)</li>
+      <li>Highlights, notes, bookmarks, tags, favorites and custom
+        document names you create</li>
+      <li>Reading progress per document and recently opened documents</li>
+      <li>App preferences: theme, language, display options, and an
+        optional profile name/email you may type in Settings for your own
+        display — never sent anywhere</li>
+      <li>Temporary caches, such as PDF copies of DOCX files made to show
+        them; you can clear them in Settings</li>
+    </ul>
+    <p>DOCX and DjVu files are converted and decoded on the device. No
+    document is ever uploaded.</p>
 
-    <h2>Third parties</h2>
-    <p>The app does not integrate any third-party analytics, crash
-    reporting, or advertising services. If you use an in-app "copy
-    selected text" action to open a translation, search, or AI app of
-    your choice, that only happens because you explicitly triggered it,
-    and is governed by that other app's own privacy policy — the text
-    passes through Android's clipboard/share mechanism, not through us.</p>
+    <h2>The Library tab (Internet Archive and arXiv)</h2>
+    <p>The Library tab finds free, public-domain and openly licensed books
+    and papers. When you use it, the app contacts
+    <strong>archive.org</strong> (Internet Archive) and
+    <strong>export.arxiv.org / arxiv.org</strong> (arXiv) over HTTPS and
+    sends:</p>
+    <ul>
+      <li>the search words you type and the filters you choose;</li>
+      <li>requests for book details, cover images and the files you choose
+        to download.</li>
+    </ul>
+    <p>No account, identifier, document content, note or profile field is
+    sent; the app identifies itself only with a generic name. The app does
+    not store your search words, and they never reach us. Like any web
+    service, these sites receive your IP address with each request; their
+    own privacy policies apply. If you don't use the Library tab, the app
+    makes no network requests for it.</p>
+
+    <h2>Sending selected text to other services</h2>
+    <p>When you select text in a document, you can choose to open it in
+    Google Search, Wikipedia, Google Translate, Yandex Translate, ChatGPT or
+    Claude. The app then opens that service in your browser or its app with
+    the selected text in the link (for Claude, the text is copied to your
+    clipboard for you to paste). This happens only when you tap such an
+    action, and that service's privacy policy applies to what it receives.
+    Copying and sharing quotes go through Android's clipboard and share
+    sheet to the app you pick.</p>
+
+    <h2>Android backup</h2>
+    <p>If backup is turned on in your Android settings, Android may save
+    the app's settings and reading data (highlights, notes, bookmarks,
+    progress, tags) to your Google account, and restore them on a new
+    phone. Your documents are not included in this backup; they are copied
+    only during a direct transfer from your old phone to a new one. This is
+    Android's service under your Google account, not a transfer to us. You
+    can turn it off in Android settings.</p>
+
+    <h2>Permissions</h2>
+    <p>The app requests only internet access, used by the Library tab. It
+    asks for no runtime (dangerous) permission and never requests broad
+    storage access: importing a document, opening a file from another app
+    and sharing a document go through Android's file picker and share
+    sheet, limited to the file you choose.</p>
 
     <h2>Data retention and deletion</h2>
-    <p>All data described above lives only on your device. You can
-    delete it at any time from within the app (removing a document,
-    tag, or highlight) or all at once by uninstalling the app.</p>
+    <p>Data described above lives on your device until you remove it.
+    Deleting a document removes the file and everything the app kept about
+    it (highlights, notes, bookmarks, progress, tags). Uninstalling the app
+    removes all of it, including your documents, which are not kept
+    anywhere else — share any document you want to keep before
+    uninstalling.</p>
 
     <h2>Children's privacy</h2>
-    <p>The app does not knowingly collect data from anyone, including
-    children, because it does not collect data at all.</p>
+    <p>The app does not collect personal information from anyone,
+    including children. Library searches are sent to the Internet Archive
+    and arXiv as described above, without any identifier.</p>
 
     <h2>Changes to this policy</h2>
-    <p>If this policy changes, the "Last updated" date above will
-    change accordingly.</p>
+    <p>If this policy changes, the "Last updated" date above will change
+    accordingly.</p>
 
     <h2>Contact</h2>
     <p>Questions about this policy: <a href="mailto:freyzan2006@gmail.com">freyzan2006@gmail.com</a></p>
@@ -145,56 +189,104 @@
 
   <section lang="ru">
     <h1>Политика конфиденциальности — MDocumentsManager</h1>
-    <p class="updated">Обновлено: 27 сентября 2026</p>
+    <p class="updated">Обновлено: 30 ноября 2026</p>
 
-    <p>MDocumentsManager («приложение») — локальная читалка и органайзер
-    документов для Android. Эта политика просто и прямо объясняет, что
-    приложение делает и не делает с вашими данными.</p>
+    <p>MDocumentsManager («приложение») — читалка и органайзер документов
+    для Android, работающая на вашем устройстве. Эта политика просто и
+    прямо объясняет, что приложение делает и не делает с вашими данными.</p>
 
     <h2>Кратко</h2>
-    <p>Приложение не собирает, не передаёт и не делится никакими
-    персональными данными. Всё, что вы импортируете, тегируете или
-    аннотируете, остаётся на вашем устройстве. У приложения нет системы
-    аккаунтов, серверного бэкенда, аналитики или рекламных SDK.</p>
-
-    <h2>Что и где хранится</h2>
-    <p>Ниже перечислено то, что хранится только в локальном хранилище
-    приложения на вашем устройстве и никогда никуда не передаётся:</p>
+    <p>У приложения нет системы аккаунтов, нашего серверного бэкенда,
+    аналитики, сбора сбоев и рекламных SDK. Ваши документы, выделения,
+    заметки и прогресс чтения остаются на устройстве. Данные покидают
+    устройство только в трёх случаях ниже, и каждый запускаете вы сами
+    или ваши настройки Android:</p>
     <ul>
-      <li>Документы, импортированные в библиотеку приложения</li>
-      <li>Созданные вами теги, избранное и история переименований</li>
-      <li>Выделения и аннотации, добавленные к документу</li>
-      <li>Прогресс чтения (последняя открытая страница) по каждому документу</li>
-      <li>Настройки приложения: тема, язык и необязательные имя/email
-        в профиле, которые вы можете указать в Настройках для
-        собственного отображения — они никуда не отправляются, включая нас</li>
+      <li>поиск и загрузка книг во вкладке <strong>«Библиотека»</strong>;</li>
+      <li>открытие выделенного текста в выбранном вами сервисе перевода,
+        поиска или ИИ;</li>
+      <li>собственное резервное копирование Android в ваш аккаунт
+        Google.</li>
     </ul>
 
-    <h2>Разрешения</h2>
-    <p>Релизная сборка приложения не запрашивает ни одного
-    runtime-разрешения Android. Импорт документа, открытие файла из
-    другого приложения и публикация документа используют встроенный
-    выбор файлов и меню «Поделиться» Android, ограниченные конкретным
-    выбранным файлом — приложение никогда не запрашивает широкий доступ
-    к хранилищу.</p>
+    <h2>Что хранится на устройстве</h2>
+    <p>Хранится только в закрытом хранилище приложения на вашем
+    устройстве:</p>
+    <ul>
+      <li>Импортированные и скачанные документы (PDF, DOCX, DjVu)</li>
+      <li>Созданные вами выделения, заметки, закладки, теги, избранное и
+        свои названия документов</li>
+      <li>Прогресс чтения по каждому документу и недавно открытые
+        документы</li>
+      <li>Настройки приложения: тема, язык, параметры отображения и
+        необязательные имя/email в профиле, которые вы можете указать в
+        Настройках для собственного отображения — они никуда не
+        отправляются</li>
+      <li>Временные кэши, например PDF-копии DOCX-файлов для их показа;
+        их можно очистить в Настройках</li>
+    </ul>
+    <p>DOCX и DjVu конвертируются и декодируются на устройстве. Документы
+    никуда не загружаются.</p>
 
-    <h2>Третьи стороны</h2>
-    <p>Приложение не интегрирует сторонние сервисы аналитики, сбора
-    крашей или рекламы. Если вы используете действие «скопировать
-    выделенный текст» для открытия переводчика, поиска или ИИ-приложения
-    по своему выбору — это происходит только потому, что вы сами это
-    инициировали, и регулируется политикой конфиденциальности того
-    приложения — текст проходит через буфер обмена/меню «Поделиться»
-    Android, а не через нас.</p>
+    <h2>Вкладка «Библиотека» (Internet Archive и arXiv)</h2>
+    <p>Вкладка «Библиотека» ищет бесплатные книги и статьи — общественное
+    достояние и материалы под открытыми лицензиями. Когда вы ею
+    пользуетесь, приложение обращается по HTTPS к
+    <strong>archive.org</strong> (Internet Archive) и
+    <strong>export.arxiv.org / arxiv.org</strong> (arXiv) и отправляет:</p>
+    <ul>
+      <li>введённые вами поисковые слова и выбранные фильтры;</li>
+      <li>запросы сведений о книгах, обложек и файлов, которые вы решили
+        скачать.</li>
+    </ul>
+    <p>Никакие аккаунты, идентификаторы, содержимое документов, заметки
+    или поля профиля не отправляются; приложение представляется только
+    общим названием. Приложение не сохраняет ваши поисковые слова, и они
+    никогда не попадают к нам. Как любой веб-сервис, эти сайты получают
+    ваш IP-адрес с каждым запросом; действуют их собственные политики
+    конфиденциальности. Если вы не пользуетесь «Библиотекой», приложение
+    для неё никаких сетевых запросов не делает.</p>
+
+    <h2>Отправка выделенного текста в другие сервисы</h2>
+    <p>Выделив текст в документе, вы можете открыть его в Google Поиске,
+    Википедии, Google Переводчике, Яндекс Переводчике, ChatGPT или Claude.
+    Приложение открывает этот сервис в браузере или его приложении с
+    выделенным текстом в ссылке (для Claude текст копируется в буфер
+    обмена, чтобы вы вставили его сами). Это происходит только когда вы
+    нажимаете такое действие, и к полученному сервисом тексту применяется
+    его политика конфиденциальности. Копирование и отправка цитат идут
+    через буфер обмена и меню «Поделиться» Android в выбранное вами
+    приложение.</p>
+
+    <h2>Резервное копирование Android</h2>
+    <p>Если в настройках Android включено резервное копирование, Android
+    может сохранять настройки приложения и данные чтения (выделения,
+    заметки, закладки, прогресс, теги) в ваш аккаунт Google и
+    восстанавливать их на новом телефоне. Сами документы в эту копию не
+    входят; они переносятся только при прямом переносе данных со старого
+    телефона на новый. Это служба Android в вашем аккаунте Google, а не
+    передача данных нам. Её можно отключить в настройках Android.</p>
+
+    <h2>Разрешения</h2>
+    <p>Приложение запрашивает только доступ в интернет, он нужен
+    «Библиотеке». Оно не запрашивает ни одного runtime-разрешения и
+    никогда не просит широкий доступ к хранилищу: импорт документа,
+    открытие файла из другого приложения и отправка документа идут через
+    встроенный выбор файлов и меню «Поделиться» Android и ограничены
+    выбранным вами файлом.</p>
 
     <h2>Хранение и удаление данных</h2>
-    <p>Все данные, описанные выше, живут только на вашем устройстве. Вы
-    можете удалить их в любой момент прямо в приложении (удалив
-    документ, тег или выделение) либо все сразу, удалив приложение.</p>
+    <p>Описанные выше данные хранятся на устройстве, пока вы их не
+    удалите. Удаление документа удаляет файл и всё, что приложение о нём
+    хранило (выделения, заметки, закладки, прогресс, теги). Удаление
+    приложения стирает всё это, включая документы, которые больше нигде
+    не хранятся, — перед удалением приложения отправьте себе документы,
+    которые хотите сохранить.</p>
 
     <h2>Конфиденциальность детей</h2>
-    <p>Приложение сознательно не собирает данные ни от кого, включая
-    детей, поскольку не собирает данные вообще.</p>
+    <p>Приложение не собирает персональную информацию ни от кого, включая
+    детей. Поисковые запросы «Библиотеки» отправляются в Internet Archive и
+    arXiv, как описано выше, без каких-либо идентификаторов.</p>
 
     <h2>Изменения политики</h2>
     <p>При изменении этой политики дата «Обновлено» выше будет

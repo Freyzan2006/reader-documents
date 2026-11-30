@@ -15,6 +15,19 @@ grounded in what was actually verified in this codebase — not guessed.
   `url_launcher_android`, `path_provider_android` — none declare any
   permission either. `dio` (the HTTP client) is pure Dart and ships no
   Android manifest.
+- The merged release manifest (`build/app/intermediates/merged_manifests/
+  release/…`) adds one more entry, `<applicationId>.DYNAMIC_RECEIVER_NOT_
+  EXPORTED_PERMISSION`, from `androidx.core`: a signature-level permission
+  private to the app itself, not shown to users and not a data permission.
+  The Quick Settings tile service is guarded by the system's
+  `BIND_QUICK_SETTINGS_TILE`, which the app does not request.
+- "Open selected text in…" actions (Google, Wikipedia, Google/Yandex
+  Translate, ChatGPT, Claude — `lib/features/documents/presentation/viewer/
+  common/*_providers.dart`) only launch the browser or that service's app
+  with the text in the link, after the user taps the action. The app
+  itself sends nothing; the user hands the text to a service they chose,
+  which Play treats as user-initiated, not as collection or sharing. The
+  privacy policy names these services.
 - No analytics, crash-reporting, or ad SDK is a dependency (checked
   `pubspec.yaml`) — see the full dependency list there.
 - Local storage the app does use (`SharedPreferences`, app-private
