@@ -149,6 +149,38 @@ void main() {
     expect(controller!.currentPage, 3);
   });
 
+  testWidgets('draws sharp tiles over the page when zoomed in', (tester) async {
+    // A narrow window, so the 200 px wide scan has more detail than the
+    // page shows at zoom 1.
+    tester.view
+      ..physicalSize = const Size(100, 150)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    DocumentViewerController? controller;
+
+    await pumpTestApp(
+      tester,
+      _viewer(path: _fixture, pages: [], onReady: (c) => controller = c),
+    );
+    await _settle(tester);
+    final tiles = find.byWidgetPredicate(
+      (widget) => widget is DjvuPageImage && widget.tile != null,
+    );
+    expect(tiles, findsNothing);
+
+    await controller!.setZoom(3);
+    await _settle(tester);
+    expect(tiles, findsWidgets);
+    expect(
+      tester.widgetList<DjvuPageImage>(tiles).map((t) => t.renderWidth).toSet(),
+      {200},
+    );
+
+    await controller!.setZoom(1);
+    await _settle(tester);
+    expect(tiles, findsNothing);
+  });
+
   testWidgets('shows the error banner for a file it cannot read', (
     tester,
   ) async {

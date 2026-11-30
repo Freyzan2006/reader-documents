@@ -8,7 +8,8 @@ import 'djvu_decoder.dart';
 
 export 'package:reader_documents/core/worker/task.dart';
 
-export 'djvu_decoder.dart' show DjvuOpenedDocument, DjvuRenderException;
+export 'djvu_decoder.dart'
+    show DjvuOpenedDocument, DjvuRenderException, DjvuTile;
 
 /// The file is missing, unreadable, or not a DjVu document.
 final class DjvuOpenException implements Exception {
@@ -69,8 +70,22 @@ final class DjvuWorker {
 
   /// Decodes page [pageIndex] of [documentId] at [width] pixels. Fails with
   /// a [RemoteError] when the page cannot be decoded.
-  Task<DjvuRaster> render(int documentId, int pageIndex, int width) => _worker
-      .schedule(renderDjvuPage(documentId, pageIndex, width), group: documentId)
+  Task<DjvuRaster> render(int documentId, int pageIndex, int width) =>
+      _raster(renderDjvuPage(documentId, pageIndex, width), documentId);
+
+  /// Decodes one tile of page [pageIndex] as rendered at [width] pixels.
+  Task<DjvuRaster> renderTile(
+    int documentId,
+    int pageIndex,
+    int width,
+    DjvuTile tile,
+  ) => _raster(renderDjvuTile(documentId, pageIndex, width, tile), documentId);
+
+  Task<DjvuRaster> _raster(
+    (int, int, TransferableTypedData) Function(DjvuDecoderState) render,
+    int documentId,
+  ) => _worker
+      .schedule(render, group: documentId)
       .map(
         (raster) => DjvuRaster(
           width: raster.$1,

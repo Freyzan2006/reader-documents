@@ -42,6 +42,25 @@ external Pointer<DjvuPixmapHandle> rdjvuRender(
   int width,
 );
 
+@Native<
+  Pointer<DjvuPixmapHandle> Function(
+    Pointer<DjvuDocHandle>,
+    Int32,
+    Int32,
+    Int32,
+    Int32,
+    Int32,
+  )
+>(symbol: 'rdjvu_render_tile')
+external Pointer<DjvuPixmapHandle> rdjvuRenderTile(
+  Pointer<DjvuDocHandle> doc,
+  int index,
+  int width,
+  int tileSize,
+  int col,
+  int row,
+);
+
 @Native<Int32 Function(Pointer<DjvuPixmapHandle>)>(symbol: 'rdjvu_pixmap_width')
 external int rdjvuPixmapWidth(Pointer<DjvuPixmapHandle> pixmap);
 

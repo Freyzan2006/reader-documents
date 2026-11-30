@@ -13,6 +13,7 @@ import '../common/text_search_session.dart';
 import 'djvu_document_viewer_controller.dart';
 import 'djvu_page_image.dart';
 import 'djvu_page_layout.dart';
+import 'djvu_tiles.dart';
 
 /// Shows a DjVu document as a vertical strip of pages, each decoded natively
 /// when it nears the screen. Text selection and highlights are not
@@ -42,11 +43,15 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
   /// decoded ahead of time.
   static const _cacheExtent = 0.75;
 
-  /// Render widths snap to this step so small zoom changes reuse an image.
+  /// Tiles this share of the viewport beyond the screen are decoded ahead,
+  /// so a short pan shows sharp text at once.
+  static const _tileExtent = 0.25;
+
+  /// Whole-page render widths snap to this step, so a small resize reuses
+  /// an image.
   static const _renderWidthStep = 128;
 
-  /// Upper bound on one decoded page, about 32 MB of RGBA. Deeper zoom
-  /// stretches this image until tiled rendering lands.
+  /// Upper bound on one whole-page image, about 32 MB of RGBA.
   static const _maxRenderPixels = 8 * 1024 * 1024;
 
   DjvuDocument? _document;
@@ -57,8 +62,8 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
   var _readyReported = false;
   var _gestureActive = false;
 
-  /// The zoom pages are decoded for; it follows the live zoom only when a
-  /// gesture ends, so a pinch does not queue a render per frame.
+  /// The zoom tiles are decoded for; it follows the live zoom only when a
+  /// gesture ends, so a pinch does not queue tiles per frame.
   var _renderZoom = 1.0;
 
   @override
@@ -140,10 +145,10 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
     });
   }
 
+  /// The whole page is decoded for zoom 1; deeper zoom adds tiles over it.
   int _renderWidth(int index, double pageWidth) {
     final (sourceWidth, sourceHeight) = _document!.pageSizes[index];
-    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final wanted = pageWidth * _renderZoom * pixelRatio;
+    final wanted = pageWidth * MediaQuery.devicePixelRatioOf(context);
     final snapped = ((wanted / _renderWidthStep).ceil() * _renderWidthStep)
         .toDouble();
     final pixelCap = math.sqrt(_maxRenderPixels * sourceWidth / sourceHeight);
@@ -221,6 +226,8 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
       visible.top - extent,
       visible.bottom + extent,
     );
+    final tileArea = visible.inflate(visible.shortestSide * _tileExtent);
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     return Stack(
       children: [
         if (range != null)
@@ -236,6 +243,12 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
                     pageIndex: index,
                     renderWidth: _renderWidth(index, layout.pages[index].width),
                   ),
+                  ..._buildTiles(
+                    index,
+                    layout.pages[index],
+                    tileArea,
+                    pixelRatio,
+                  ),
                   _SearchHighlights(
                     session: controller.search,
                     pageNumber: index + 1,
@@ -246,6 +259,39 @@ class _DjvuDocumentViewerState extends State<DjvuDocumentViewer> {
             ),
       ],
     );
+  }
+
+  Iterable<Widget> _buildTiles(
+    int index,
+    Rect page,
+    Rect area,
+    double pixelRatio,
+  ) {
+    final sourceSize = _document!.pageSizes[index];
+    final width = djvuTileRenderWidth(
+      zoom: _renderZoom,
+      screenWidth: page.width * pixelRatio,
+      sourceWidth: sourceSize.$1,
+    );
+    if (width == null) return const [];
+    return [
+      for (final slot in djvuVisibleTiles(
+        page: page,
+        visible: area,
+        renderWidth: width,
+        sourceSize: sourceSize,
+      ))
+        Positioned.fromRect(
+          key: ValueKey((width, slot.tile.col, slot.tile.row)),
+          rect: slot.rect,
+          child: DjvuPageImage(
+            document: _document!,
+            pageIndex: index,
+            renderWidth: width,
+            tile: slot.tile,
+          ),
+        ),
+    ];
   }
 }
 

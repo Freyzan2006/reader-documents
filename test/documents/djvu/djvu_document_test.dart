@@ -42,6 +42,33 @@ void main() {
       document.close();
     });
 
+    test('tiles reproduce the page render, clipped at its edges', () async {
+      final document = await DjvuDocument.open(worker, _fixture);
+      final page = (await document.renderPage(0, 150).result)!;
+      expect((page.width, page.height), (150, 225));
+
+      final tile = (await document.renderTile(0, 150, (
+        size: 64,
+        col: 2,
+        row: 3,
+      )).result)!;
+      expect((tile.width, tile.height), (150 - 128, 225 - 192));
+      for (final (x, y) in [(0, 0), (21, 32), (10, 20)]) {
+        final inTile = (y * tile.width + x) * 4;
+        final inPage = ((192 + y) * page.width + 128 + x) * 4;
+        expect(
+          tile.rgba.sublist(inTile, inTile + 4),
+          page.rgba.sublist(inPage, inPage + 4),
+        );
+      }
+
+      await expectLater(
+        document.renderTile(0, 150, (size: 64, col: 3, row: 0)).result,
+        throwsA(isA<RemoteError>()),
+      );
+      document.close();
+    });
+
     test('fails the render of a page outside the document', () async {
       final document = await DjvuDocument.open(worker, _fixture);
       await expectLater(

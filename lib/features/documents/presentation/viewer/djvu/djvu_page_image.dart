@@ -27,11 +27,16 @@ Future<ui.Image> djvuRasterToImage(DjvuRaster raster) async {
 /// One DjVu page decoded at [renderWidth] pixels and stretched to fill its
 /// box. A new [renderWidth] keeps the current image on screen until the
 /// sharper one is ready.
+///
+/// With a [tile], only that tile of the page render is shown, and nothing
+/// at all until it is decoded or if it fails: tiles sit over the whole-page
+/// image, which stays visible through them.
 class DjvuPageImage extends StatefulWidget {
   const DjvuPageImage({
     required this.document,
     required this.pageIndex,
     required this.renderWidth,
+    this.tile,
     this.fit = BoxFit.fill,
     super.key,
   });
@@ -39,6 +44,7 @@ class DjvuPageImage extends StatefulWidget {
   final DjvuDocument document;
   final int pageIndex;
   final int renderWidth;
+  final DjvuTile? tile;
   final BoxFit fit;
 
   @override
@@ -60,7 +66,8 @@ class _DjvuPageImageState extends State<DjvuPageImage> {
   void didUpdateWidget(covariant DjvuPageImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.document != widget.document ||
-        oldWidget.pageIndex != widget.pageIndex) {
+        oldWidget.pageIndex != widget.pageIndex ||
+        oldWidget.tile != widget.tile) {
       _replaceImage(null);
       _request();
     } else if (oldWidget.renderWidth != widget.renderWidth) {
@@ -77,10 +84,14 @@ class _DjvuPageImageState extends State<DjvuPageImage> {
 
   void _request() {
     _job?.cancel();
-    final job = widget.document.renderPage(
-      widget.pageIndex,
-      widget.renderWidth,
-    );
+    final tile = widget.tile;
+    final job = tile == null
+        ? widget.document.renderPage(widget.pageIndex, widget.renderWidth)
+        : widget.document.renderTile(
+            widget.pageIndex,
+            widget.renderWidth,
+            tile,
+          );
     _job = job;
     unawaited(_receive(job));
   }
@@ -129,6 +140,7 @@ class _DjvuPageImageState extends State<DjvuPageImage> {
         filterQuality: FilterQuality.medium,
       );
     }
+    if (widget.tile != null) return const SizedBox.shrink();
     return ColoredBox(
       color: palette.sheet,
       child: _failed

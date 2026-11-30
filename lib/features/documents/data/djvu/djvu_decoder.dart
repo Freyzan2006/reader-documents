@@ -26,6 +26,10 @@ final class DjvuOpenedDocument {
   final String outlineJson;
 }
 
+/// A `size`-square tile of a page render; tile `(col, row)` starts at
+/// output pixel `(col * size, row * size)`.
+typedef DjvuTile = ({int size, int col, int row});
+
 /// A page the decoder could not render (damaged or unsupported layers).
 final class DjvuRenderException implements Exception {
   const DjvuRenderException(this.pageIndex);
@@ -101,9 +105,36 @@ void Function(DjvuDecoderState) closeDjvuDocument(int documentId) => (state) {
   int documentId,
   int pageIndex,
   int width,
-) => (state) {
-  final handle = state._handle(documentId);
-  final pixmap = rdjvuRender(handle, pageIndex, width);
+) =>
+    (state) => _transfer(
+      rdjvuRender(state._handle(documentId), pageIndex, width),
+      pageIndex,
+    );
+
+/// Renders tile `(col, row)` of a page rendered at [width]; see
+/// `rdjvu_render_tile`.
+(int, int, TransferableTypedData) Function(DjvuDecoderState) renderDjvuTile(
+  int documentId,
+  int pageIndex,
+  int width,
+  DjvuTile tile,
+) =>
+    (state) => _transfer(
+      rdjvuRenderTile(
+        state._handle(documentId),
+        pageIndex,
+        width,
+        tile.size,
+        tile.col,
+        tile.row,
+      ),
+      pageIndex,
+    );
+
+(int, int, TransferableTypedData) _transfer(
+  Pointer<DjvuPixmapHandle> pixmap,
+  int pageIndex,
+) {
   if (pixmap == nullptr) throw DjvuRenderException(pageIndex);
   try {
     final w = rdjvuPixmapWidth(pixmap);
@@ -113,7 +144,7 @@ void Function(DjvuDecoderState) closeDjvuDocument(int documentId) => (state) {
   } finally {
     rdjvuPixmapFree(pixmap);
   }
-};
+}
 
 /// Reads the hidden text of a page, with boxes flipped to [DocumentRect]'s
 /// bottom-left origin in source pixels.

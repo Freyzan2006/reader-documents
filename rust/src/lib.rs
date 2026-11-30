@@ -9,6 +9,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr::null_mut;
 
 use djvu_rs::djvu_render::{RenderOptions, render_pixmap};
+use djvu_rs::djvu_tile::render_tile;
 use djvu_rs::text::{Rect, TextZone, TextZoneKind};
 use djvu_rs::{DjVuBookmark, DjVuDocument, Pixmap, Rotation};
 use serde_json::{Value, json};
@@ -112,6 +113,45 @@ pub unsafe extern "C" fn rdjvu_render(doc: *const Doc, index: i32, width: i32) -
         let mut options = RenderOptions::fit_to_width(page, width.max(1) as u32);
         options.permissive = true;
         let result = render_pixmap(page, &options);
+        doc.inner.enforce_cache_budget(RENDER_CACHE_BYTES, &[index]);
+        match result {
+            Ok(pixmap) => Box::into_raw(Box::new(pixmap)),
+            Err(_) => null_mut(),
+        }
+    })
+}
+
+/// Renders one `tile_size`-square tile of page `index` as rendered at
+/// `width` displayed pixels: tile `(col, row)` covers output pixels
+/// `[col * tile_size, (col + 1) * tile_size)` horizontally and likewise
+/// vertically, clipped at the page edge. The tiles of a page together equal
+/// `rdjvu_render` at the same width. Returns null on failure, including a
+/// tile outside the grid. Free with `rdjvu_pixmap_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rdjvu_render_tile(
+    doc: *const Doc,
+    index: i32,
+    width: i32,
+    tile_size: i32,
+    col: i32,
+    row: i32,
+) -> *mut Pixmap {
+    guard(null_mut(), || {
+        let doc = unsafe { &*doc };
+        let (Ok(index), Ok(tile_size), Ok(col), Ok(row)) = (
+            usize::try_from(index),
+            u32::try_from(tile_size),
+            u32::try_from(col),
+            u32::try_from(row),
+        ) else {
+            return null_mut();
+        };
+        let Ok(page) = doc.inner.page(index) else {
+            return null_mut();
+        };
+        let mut options = RenderOptions::fit_to_width(page, width.max(1) as u32);
+        options.permissive = true;
+        let result = render_tile(page, &options, tile_size, col, row);
         doc.inner.enforce_cache_budget(RENDER_CACHE_BYTES, &[index]);
         match result {
             Ok(pixmap) => Box::into_raw(Box::new(pixmap)),

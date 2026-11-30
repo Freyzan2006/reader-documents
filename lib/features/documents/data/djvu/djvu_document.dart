@@ -43,6 +43,11 @@ final class DjvuDocument implements DocumentTextSource {
   Task<DjvuRaster> renderPage(int index, int width) =>
       _closed ? Task(Future.value(), () {}) : _worker.render(_id, index, width);
 
+  /// Decodes one tile of page [index] as rendered at [width] pixels.
+  Task<DjvuRaster> renderTile(int index, int width, DjvuTile tile) => _closed
+      ? Task(Future.value(), () {})
+      : _worker.renderTile(_id, index, width, tile);
+
   void close() {
     if (_closed) return;
     _closed = true;
