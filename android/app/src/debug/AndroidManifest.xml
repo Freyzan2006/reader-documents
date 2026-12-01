@@ -7,6 +7,6 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
-        android:label="MDocumentsManager (debug)"
+        android:label="MDocuments (debug)"
         tools:replace="android:label" />
 </manifest>

@@ -1,46 +1,45 @@
 # Deploy: Google Play CI/CD
 
-Status: blocked on Google Play developer account verification. Resume here once approved.
+Status: developer account ready; next is creating the app in Play Console
+and the first manual upload (see "Blocking manual steps").
 
 ## Decisions already made
 
 - Versioning: conventional commits → semver (fix→patch, feat→minor, `BREAKING CHANGE`→major), auto-bumped in `pubspec.yaml` on every merge to `main`.
-- Release track: Production, directly from `main` (no staging track).
+- Release track: closed testing first. Personal developer accounts created
+  after November 2023 must run a closed test (at least 12 testers for 14 days
+  in a row) before Play grants production access; until then CI uploads to
+  the `alpha` (closed testing) track.
 - `main` is always the latest released version — no long-lived release branch.
 
 ## Already done
 
-- Brand name: **MDocumentsManager**. `applicationId`/`namespace` set to
+- Brand name: **MDocuments**. `applicationId`/`namespace` set to
   `uz.freyzan.mdocumentsmanager` (Android + iOS bundle id kept in sync).
   See the commit that moved `MainActivity.kt` and updated
   `build.gradle.kts` / `Info.plist` / `project.pbxproj`.
+  The app was renamed from MDocumentsManager to MDocuments before the first
+  Play upload; the package keeps the old name on purpose. Users never see
+  it, and a Play package name can never change once the app is created.
 - App icon generated (`flutter_launcher_icons`, adaptive icon for
   Android + full iOS set) from `assets/logo.png`.
 - Store listing copy written: `metadata/listing.md` (title, short/full
   description in en/ru/uz, category, ASO keywords).
 - Privacy policy page written: `docs/privacy-policy.html` (en/ru,
-  toggle in-page). Verified against the actual codebase: release
-  manifest + every native dependency declare zero Android permissions,
-  no analytics/ads SDK, no backend — so the policy can honestly say
-  "no data collected or shared."
-- Data Safety form answer key written: `DATA_SAFETY.md` — the whole
-  form reduces to one "No" plus two follow-ups, with the reasoning
-  behind that answer.
+  toggle in-page), last revised 2026-11-30: discloses the Library tab's
+  requests to the Internet Archive/arXiv, the "open selected text in…"
+  actions and Android backup, matching `DATA_SAFETY.md`.
+- Data Safety form answer key written: `DATA_SAFETY.md` (one data type:
+  in-app search history, ephemeral, because of the Library tab).
 - Privacy policy contact email filled in (`docs/privacy-policy.html`):
   freyzan2006@gmail.com.
-- Phone screenshots captured on the connected device (220733SFG),
-  cropped to Play's required ≤2:1 aspect ratio (720×1436, 24-bit PNG,
-  no alpha): `metadata/screenshots/phone/01_home.png` (Home with recent
-  documents), `02_documents.png` (library list with tags/favorites),
-  `03_reader.png` (PDF reading view, diagrams visible), `04_settings.png`
-  (theme/language). Deliberately used a public-domain textbook (*The Art
-  of Electronics*) as demo content for the reader screenshot — the
-  documents you'd originally imported for testing (`Programing.pdf`,
-  `math.pdf`, `logic.pdf`) contain real personal names and ID numbers
-  and must never be used in public screenshots; their filenames are
-  harmless and appear in the list/home screenshots, but their *content*
-  was never opened on-camera.
-- Feature graphic generated programmatically (Pillow: app icon +
+- Phone screenshots retaken 2026-12-01 (Russian UI, 720×1440, ≤2:1):
+  `metadata/screenshots/phone/01_home.png` … `07_docx.png` — home, library
+  grid, DjVu reading, search, selection with highlights, the Library tab and
+  a DOCX. Demo content only: public-domain books (War and Peace 1912,
+  Alice ca. 1894, Twain, Tennyson, two 19th-century Russian books) and two
+  self-written DOCX notes; no personal files.
+- Feature graphic (needs redoing: predates DjVu/DOCX) generated programmatically (Pillow: app icon +
   Liberation Sans Bold title + violet accent subtitle on a black
   canvas matching brand colors): `metadata/feature_graphic.png`
   (1024×500, RGB PNG, no alpha).
@@ -65,7 +64,7 @@ Status: blocked on Google Play developer account verification. Resume here once 
 1. Finish Google Play developer account verification.
 2. Create the app in [Play Console](https://play.google.com/console): name, package name, store listing (use `metadata/listing.md` + `metadata/screenshots/phone/` + `metadata/feature_graphic.png`), content rating, privacy policy URL (see above), data safety form (use `DATA_SAFETY.md`).
 3. Optional: tablet screenshots (not captured — no tablet/emulator on hand this session).
-4. Build and upload the **first** release manually through the Play Console UI (`flutter build appbundle --release` — now signed with the upload key automatically). The Play Developer API cannot create a new app or do this first upload — only update an app that already has at least one release.
+4. Build and upload the **first** release manually through the Play Console UI. Build it with the `Release (Android)` workflow, track `none`, and download the `.aab` from the run's artifacts (or locally: `flutter build appbundle --release`). The Play Developer API cannot create a new app or do this first upload — only update an app that already has at least one release.
 5. In Google Cloud Console: enable the **Google Play Android Developer API**, create a service account, download its JSON key.
 6. In Play Console → Users and permissions: invite that service account, grant it release permissions (production + testing tracks) scoped to this app.
 
@@ -80,15 +79,21 @@ Status: blocked on Google Play developer account verification. Resume here once 
 | `PLAY_SERVICE_ACCOUNT_JSON` | full contents of the service account JSON key from step 5 |
 | `GH_TOKEN` (only if `main` has branch protection) | a PAT with `contents: write`, since the default `GITHUB_TOKEN` may not be able to push the version-bump commit/tag |
 
-## CI/CD plan (to implement once the above is done)
+## CI/CD
 
-Single workflow, triggered on push to `main`, skipped on the bot's own version-bump commit:
+`.github/workflows/release.yml` (`Release (Android)`), started by hand from
+the Actions tab:
 
-1. Checkout with full git history.
-2. Run `semantic-release` (with the `semantic-release-flutter-plugin`) to analyze commits since the last tag:
-   - No releasable commits → stop here, nothing else runs.
-   - Releasable → bump `version:` in `pubspec.yaml`, commit `chore(release): X.Y.Z [skip ci]`, tag, push, create a GitHub release.
-3. Decode `ANDROID_KEYSTORE_BASE64` to a file, write `key.properties` from the other signing secrets.
-4. `flutter build appbundle --release --build-name=<version> --build-number=<code>`.
-5. Upload via `r0adkll/upload-google-play`: `packageName`, `releaseFiles: build/app/outputs/bundle/release/app-release.aab`, `serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}`, `track: production`.
+1. Fails early if a signing secret (or, when uploading, the Play secret) is
+   missing.
+2. Builds the signed App Bundle (Flutter 3.47.5, Java 17, the Rust DjVu
+   decoder for every Android ABI), checks the signature, removes the key
+   files from the runner and keeps the `.aab` as a 30-day artifact.
+3. With a track other than `none`, uploads it to Play through
+   `r0adkll/upload-google-play` (`alpha` = closed testing).
 
+The version is whatever `pubspec.yaml` says; bump it first
+(`make bump-version`) — Play rejects a version code it has seen.
+
+Still to do once releases are routine: run it automatically on `main`
+with conventional-commit versioning (semantic-release), as decided above.

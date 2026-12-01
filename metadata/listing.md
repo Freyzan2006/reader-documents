@@ -15,7 +15,7 @@ Character limits: title ≤ 30, short description ≤ 80, full description ≤ 4
 
 ## App name
 
-MDocumentsManager
+MDocuments
 
 ## English
 
@@ -27,7 +27,7 @@ Private PDF, DjVu & DOCX reader: search, highlights, notes, free books.
 
 **PDF, DjVu and Word documents — read and annotate on your device.**
 
-MDocumentsManager is a fast, distraction-free document reader and
+MDocuments is a fast, distraction-free document reader and
 organizer. No account, no cloud sync, no tracking: your files, highlights
 and notes are stored locally on your phone.
 
@@ -61,7 +61,7 @@ and notes are stored locally on your phone.
 - Light and dark themes and color palettes
 - Available in English, Russian and Uzbek
 
-Your library is yours. MDocumentsManager never uploads your documents:
+Your library is yours. MDocuments never uploads your documents:
 DOCX and DjVu files are converted and decoded on your device.
 
 ## Русский
@@ -74,7 +74,7 @@ DOCX and DjVu files are converted and decoded on your device.
 
 **PDF, DjVu и Word — читайте и делайте пометки прямо на устройстве.**
 
-MDocumentsManager — быстрая читалка и органайзер документов без лишнего
+MDocuments — быстрая читалка и органайзер документов без лишнего
 интерфейса. Без аккаунта, без облачной синхронизации, без слежки: ваши
 файлы, выделения и заметки хранятся локально на телефоне.
 
@@ -109,7 +109,7 @@ MDocumentsManager — быстрая читалка и органайзер до
 - Светлая и тёмная темы и цветовые палитры
 - Интерфейс на русском, английском и узбекском языках
 
-Ваша библиотека — только ваша. MDocumentsManager никогда не загружает
+Ваша библиотека — только ваша. MDocuments никогда не загружает
 ваши документы в сеть: DOCX и DjVu конвертируются и декодируются на
 устройстве.
 
@@ -123,7 +123,7 @@ PDF, DjVu va DOCX o'quvchi: qidiruv, belgilash, eslatmalar, bepul kitoblar.
 
 **PDF, DjVu va Word hujjatlari — qurilmangizda o'qing va belgilang.**
 
-MDocumentsManager — tezkor va sodda hujjat o'quvchi va tashkilotchi.
+MDocuments — tezkor va sodda hujjat o'quvchi va tashkilotchi.
 Hisob yo'q, bulutli sinxronizatsiya yo'q, kuzatuv yo'q: fayllaringiz,
 belgilashlaringiz va eslatmalaringiz faqat telefoningizda saqlanadi.
 
@@ -161,7 +161,7 @@ belgilashlaringiz va eslatmalaringiz faqat telefoningizda saqlanadi.
 - Yorug' va tungi mavzular hamda rang palitralari
 - Interfeys ingliz, rus va o'zbek tillarida mavjud
 
-Kutubxonangiz — faqat sizniki. MDocumentsManager hujjatlaringizni hech
+Kutubxonangiz — faqat sizniki. MDocuments hujjatlaringizni hech
 qachon tarmoqqa yubormaydi: DOCX va DjVu fayllari qurilmaning o'zida
 o'giriladi va ochiladi.
 

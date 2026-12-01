@@ -3,7 +3,7 @@
          key-less APIs (Internet Archive, arXiv). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="MDocumentsManager"
+        android:label="MDocuments"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"

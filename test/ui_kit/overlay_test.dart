@@ -127,17 +127,17 @@ void main() {
     await pumpTestApp(
       tester,
       const Center(
-        child: AppTooltip(message: 'MDocumentsManager', child: Text('MDM')),
+        child: AppTooltip(message: 'MDocuments', child: Text('MDM')),
       ),
     );
 
     await tester.longPress(find.text('MDM'));
     await tester.pumpAndSettle();
-    expect(find.text('MDocumentsManager'), findsOneWidget);
+    expect(find.text('MDocuments'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('MDocumentsManager'), findsNothing);
+    expect(find.text('MDocuments'), findsNothing);
   });
 
   testWidgets('popover menu runs the picked item and closes', (tester) async {

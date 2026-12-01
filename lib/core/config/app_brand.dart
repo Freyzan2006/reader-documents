@@ -1,7 +1,7 @@
 import 'package:package_info_plus/package_info_plus.dart';
 
 abstract final class AppBrand {
-  static const name = 'MDocumentsManager';
+  static const name = 'MDocuments';
   static const shortName = 'MDM';
 
   /// Runtime-populated version from pubspec.yaml (e.g. "1.0.0").

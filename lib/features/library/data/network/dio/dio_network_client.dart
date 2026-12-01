@@ -23,7 +23,7 @@ class DioNetworkClient implements NetworkClient {
             ),
           );
 
-  static const userAgent = 'MDocumentsManager (Flutter; book library)';
+  static const userAgent = 'MDocuments (Flutter; book library)';
 
   /// Large scans can take minutes; only the gap between bytes counts.
   static const _downloadIdleTimeout = Duration(seconds: 60);

@@ -42,7 +42,7 @@ grounded in what was actually verified in this codebase — not guessed.
     download, to `archive.org` / `arxiv.org`.
   No account, cookie, API key, device id, document content, tag, note or
   profile field is sent; the User-Agent is a generic
-  `MDocumentsManager (Flutter; book library)`. Search words are not
+  `MDocuments (Flutter; book library)`. Search words are not
   stored by the app and never reach a developer server (there is none).
 - DOCX files are converted to PDF locally by `docx_creator` (its
   file/bytes APIs only) and cached in the app-private support directory.
