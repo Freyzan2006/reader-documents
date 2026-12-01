@@ -6,6 +6,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_highlight.dart';
 
 import '../common/document_loading_overlay.dart';
+import '../common/page_mark_colors.dart';
 import '../contract/document_viewer.dart';
 import 'pdf_document_search_session.dart';
 import 'pdf_document_text_selection.dart';
@@ -153,7 +154,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
     final palette = context.tokens.palette;
 
     return AppTextSelectionTheme(
-      color: palette.mark,
+      color: PageMarkColors.selection,
       child: PdfViewer.file(
         widget.file.path,
         initialPageNumber: widget.initialPageNumber,
@@ -178,8 +179,8 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
           onViewerReady: _onViewerReady,
           buildContextMenu: _buildContextMenu,
           pagePaintCallbacks: _pagePaintCallbacks,
-          matchTextColor: palette.mark,
-          activeMatchTextColor: palette.ink.withValues(alpha: 0.35),
+          matchTextColor: PageMarkColors.searchMatch,
+          activeMatchTextColor: PageMarkColors.activeSearchMatch,
           textSelectionParams: PdfTextSelectionParams(
             magnifier: PdfViewerSelectionMagnifierParams(
               builder: _buildMagnifier,

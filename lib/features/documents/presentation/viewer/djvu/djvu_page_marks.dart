@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_highlight.dart';
 import 'package:reader_documents/features/documents/data/models/document_rect.dart';
 
+import '../common/page_mark_colors.dart';
 import '../common/page_text_selection.dart';
 import '../common/text_search_session.dart';
 
@@ -30,7 +30,6 @@ class DjvuPageMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.tokens.palette;
     return ListenableBuilder(
       listenable: Listenable.merge([highlights, selection, search]),
       builder: (context, _) {
@@ -45,11 +44,13 @@ class DjvuPageMarks extends StatelessWidget {
               selected.start,
               selected.end,
             ))
-              (rect, palette.mark.withValues(alpha: 0.6)),
+              (rect, PageMarkColors.selection),
           for (final match in search.highlightsOn(pageNumber))
             (
               match.rect,
-              match.active ? palette.ink.withValues(alpha: 0.35) : palette.mark,
+              match.active
+                  ? PageMarkColors.activeSearchMatch
+                  : PageMarkColors.searchMatch,
             ),
         ];
         if (marks.isEmpty) return const SizedBox.shrink();

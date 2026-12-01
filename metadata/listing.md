@@ -177,7 +177,7 @@ no account
 
 ## Still open (belongs in DEPLOY.md, tracked there)
 
-- Feature graphic (1024×500) and phone/tablet screenshots — the existing
-  ones in `metadata/screenshots/phone/` predate DjVu/DOCX viewing; add a
-  DjVu page and a search/highlight capture.
+- Phone screenshots (`metadata/screenshots/phone/`, Russian UI, 720×1440)
+  were retaken with a demo library of public-domain books; the feature
+  graphic (1024×500) still predates DjVu/DOCX viewing.
 - Content rating questionnaire answers.
