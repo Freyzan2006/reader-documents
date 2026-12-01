@@ -1,7 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
+// Uses only dart: libraries so CI can run it before `flutter pub get`, which
+// needs the merged ARB files it writes.
+String _join(String a, String b, [String? c]) =>
+    [a, b, ?c].join(Platform.pathSeparator);
+
+String _basename(String path) => path.split(RegExp(r'[/\\]')).last;
 
 class ArbMerger {
   const ArbMerger({
@@ -40,7 +45,7 @@ class ArbMerger {
         root
             .listSync()
             .whereType<Directory>()
-            .map((dir) => p.basename(dir.path))
+            .map((dir) => _basename(dir.path))
             .toList()
           ..sort();
 
@@ -55,7 +60,7 @@ class ArbMerger {
     final merged = <String, dynamic>{'@@locale': locale};
 
     for (final section in sections) {
-      final file = File(p.join(sourceDir, locale, '$section.arb'));
+      final file = File(_join(sourceDir, locale, '$section.arb'));
       if (!file.existsSync()) continue;
       final entries =
           jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -67,7 +72,7 @@ class ArbMerger {
 
   void _writeMerged(String locale, Map<String, dynamic> merged) {
     final encoded = const JsonEncoder.withIndent('  ').convert(merged);
-    final outFile = File(p.join(outputDir, 'app_$locale.arb'));
+    final outFile = File(_join(outputDir, 'app_$locale.arb'));
     outFile.writeAsStringSync('$encoded\n');
     stdout.writeln('Wrote ${outFile.path} (${merged.length} entries)');
   }

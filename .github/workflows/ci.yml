@@ -24,6 +24,11 @@ jobs:
         with:
           workspaces: rust
 
+      # The merged ARB files are generated (git-ignored) and `flutter pub get`
+      # already needs them to generate the localizations.
+      - name: Merge translations
+        run: dart tool/merge_arb.dart
+
       - name: Install dependencies
         run: flutter pub get
 
