@@ -7,7 +7,6 @@ import '../primitives/motion.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import 'badge.dart';
@@ -27,7 +26,7 @@ class AppPageThumbnail extends StatelessWidget {
     this.favorite = false,
     this.selected,
     this.scanned = false,
-    this.borderRadius = AppRadii.sm,
+    this.borderRadius,
     this.fill = false,
     this.heroTag,
     super.key,
@@ -39,13 +38,14 @@ class AppPageThumbnail extends StatelessWidget {
   final bool favorite;
   final bool? selected;
   final bool scanned;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final bool fill;
   final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.tokens.palette;
+    final borderRadius = this.borderRadius ?? context.tokens.radii.sm;
     final format = this.format;
     final progress = this.progress;
     final selected = this.selected;
@@ -327,7 +327,7 @@ class AppDocumentRow extends StatelessWidget {
                 image: thumbnail,
                 heroTag: heroTag,
                 scanned: scanned,
-                borderRadius: AppRadii.xs,
+                borderRadius: context.tokens.radii.xs,
               ),
             ),
             Expanded(
@@ -419,7 +419,7 @@ class AppContinueReadingCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
           color: palette.sheet,
-          borderRadius: AppRadii.md,
+          borderRadius: context.tokens.radii.md,
           border: Border.all(color: palette.rule),
         ),
         child: IntrinsicHeight(
@@ -434,7 +434,7 @@ class AppContinueReadingCard extends StatelessWidget {
                   child: AppPageThumbnail(
                     image: thumbnail,
                     heroTag: heroTag,
-                    borderRadius: AppRadii.xs,
+                    borderRadius: context.tokens.radii.xs,
                   ),
                 ),
               ),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_origin.dart';
 
 import '../data/models/library_book.dart';
 import '../data/network/network_client.dart';
@@ -99,7 +100,7 @@ class LibraryDownloadsNotifier extends Notifier<Map<String, LibraryDownload>> {
           );
       final document = await ref
           .read(documentsProvider.notifier)
-          .import(temporary.path);
+          .import(temporary.path, origin: const DocumentOrigin.app());
       _update(
         key,
         (download) => download.copyWith(

@@ -1,21 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reader_documents/core/storage/app_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
-import 'package:reader_documents/features/settings/application/cache_commands.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/settings/presentation/about_screen.dart';
 import 'package:reader_documents/features/settings/presentation/settings_screen.dart';
 
 import '../helpers/test_app.dart';
-
-class _EmptyCache implements AppCache {
-  @override
-  Future<int> size() async => 0;
-
-  @override
-  Future<int> clear() async => 0;
-}
 
 void main() {
   testWidgets('about opens from settings and lists what the app stands for', (
@@ -24,10 +14,7 @@ void main() {
     await pumpTestApp(
       tester,
       ProviderScope(
-        overrides: [
-          settingsProvider.overrideWith(TestSettingsNotifier.new),
-          appCacheProvider.overrideWithValue(_EmptyCache()),
-        ],
+        overrides: [settingsProvider.overrideWith(TestSettingsNotifier.new)],
         child: const SettingsScreen(),
       ),
     );

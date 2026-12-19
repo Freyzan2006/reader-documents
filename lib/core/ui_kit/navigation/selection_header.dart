@@ -8,7 +8,6 @@ import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
-import 'bottom_nav.dart';
 import 'header.dart';
 
 class AppSelectionAction {
@@ -94,6 +93,8 @@ class AppSelectionHeader extends StatelessWidget {
 class AppSelectionActionBar extends StatelessWidget {
   const AppSelectionActionBar({required this.actions, super.key});
 
+  static const double height = 64;
+
   final List<AppSelectionAction> actions;
 
   @override
@@ -106,7 +107,7 @@ class AppSelectionActionBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: AppBottomNav.height,
+          height: height,
           child: Row(
             children: [
               for (final action in actions)

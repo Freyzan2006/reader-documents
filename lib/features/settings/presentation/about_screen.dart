@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
@@ -8,6 +9,10 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
+
+  static final privacyPolicy = Uri.parse(
+    'https://morilogos.github.io/mdocuments/privacy-policy.html',
+  );
 
   static String version() => kReleaseMode
       ? AppBrand.version
@@ -41,21 +46,30 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   AppListRow(
                     title: l10n.aboutNoAdsTitle,
+                    subtitleMaxLines: null,
                     subtitle: l10n.aboutNoAdsBody,
                     prefix: const _FeatureIcon(icon: AppIcons.megaphoneOff),
                   ),
                   AppListRow(
                     title: l10n.aboutPrivacyTitle,
+                    subtitleMaxLines: null,
                     subtitle: l10n.aboutPrivacyBody,
                     prefix: const _FeatureIcon(icon: AppIcons.shieldCheck),
+                    trailing: const Icon(AppIcons.externalLink, size: 18),
+                    onTap: () => launchUrl(
+                      privacyPolicy,
+                      mode: LaunchMode.externalApplication,
+                    ),
                   ),
                   AppListRow(
                     title: l10n.aboutFreeTitle,
+                    subtitleMaxLines: null,
                     subtitle: l10n.aboutFreeBody,
                     prefix: const _FeatureIcon(icon: AppIcons.gift),
                   ),
                   AppListRow(
                     title: l10n.aboutFormatsTitle,
+                    subtitleMaxLines: null,
                     subtitle: l10n.aboutFormatsBody(formats),
                     prefix: const _FeatureIcon(icon: AppIcons.files),
                     chevron: true,
@@ -63,6 +77,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   AppListRow(
                     title: l10n.aboutPerformanceTitle,
+                    subtitleMaxLines: null,
                     subtitle: l10n.aboutPerformanceBody,
                     prefix: const _FeatureIcon(icon: AppIcons.zap),
                   ),
@@ -89,7 +104,7 @@ class _AboutHero extends StatelessWidget {
     return Column(
       spacing: AppSpacing.sm,
       children: [
-        const AppBrandMark(size: 64, borderRadius: AppRadii.lg),
+        AppBrandMark(size: 64, borderRadius: context.tokens.radii.lg),
         const AppGap.xs(),
         AppText(
           AppBrand.name,
@@ -125,7 +140,7 @@ class _FeatureIcon extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: palette.shade,
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
         ),
         child: Icon(icon, size: 18, color: palette.ink),
       ),

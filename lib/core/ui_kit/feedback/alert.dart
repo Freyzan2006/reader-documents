@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -44,7 +43,7 @@ class AppAlert extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: _destructive ? palette.dangerSoft : palette.sheet,
-          borderRadius: AppRadii.md,
+          borderRadius: context.tokens.radii.md,
           border: _destructive ? null : Border.all(color: palette.ruleStrong),
         ),
         child: Row(

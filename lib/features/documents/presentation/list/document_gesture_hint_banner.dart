@@ -8,7 +8,9 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 
 class DocumentGestureHintBanner extends ConsumerStatefulWidget {
-  const DocumentGestureHintBanner({super.key});
+  const DocumentGestureHintBanner({this.swipe = true, super.key});
+
+  final bool swipe;
 
   @override
   ConsumerState<DocumentGestureHintBanner> createState() =>
@@ -53,7 +55,7 @@ class _DocumentGestureHintBannerState
     return AppHintCard(
       icon: AppIcons.mousePointerClick,
       text: l10n.gestureHintLongPress,
-      subtitle: l10n.gestureHintSwipe,
+      subtitle: widget.swipe ? l10n.gestureHintSwipe : null,
       dismissLabel: l10n.cancel,
       onDismiss: _dismiss,
     );

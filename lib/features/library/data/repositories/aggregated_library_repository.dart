@@ -129,6 +129,7 @@ class AggregatedLibraryRepository implements LibraryRepository {
         api,
         page: await api.search(
           query.text.trim(),
+          field: query.field,
           formats: api.formats.intersection(query.effectiveFormats),
           page: page,
         ),

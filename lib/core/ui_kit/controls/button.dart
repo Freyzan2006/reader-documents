@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_palette.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 enum AppButtonVariant {
@@ -98,7 +97,7 @@ class AppButton extends StatelessWidget {
         opacity: state.enabled ? 1 : _disabledOpacity,
         child: AppFocusRing(
           visible: state.focused,
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
           child: AnimatedContainer(
             duration: tokens.motion.quick,
             curve: Curves.easeOut,
@@ -106,7 +105,7 @@ class AppButton extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: size.padding),
             decoration: BoxDecoration(
               color: variant.fill(palette, pressed: state.pressed),
-              borderRadius: AppRadii.sm,
+              borderRadius: context.tokens.radii.sm,
               border: border == null ? null : Border.all(color: border),
             ),
             child: IconTheme.merge(

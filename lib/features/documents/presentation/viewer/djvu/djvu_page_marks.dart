@@ -38,7 +38,7 @@ class DjvuPageMarks extends StatelessWidget {
           for (final highlight in highlights.value)
             if (highlight.pageNumber == pageNumber)
               for (final rect in highlight.rects)
-                (rect, highlight.color.value.withValues(alpha: 0.4)),
+                (rect, highlight.color.value.withValues(alpha: 0.5)),
           if (selected != null && selected.page.pageNumber == pageNumber)
             for (final rect in selected.page.rectsForRange(
               selected.start,

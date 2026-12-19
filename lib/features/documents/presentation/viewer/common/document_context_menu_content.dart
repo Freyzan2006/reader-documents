@@ -24,6 +24,7 @@ class DocumentContextMenuContent extends ConsumerWidget {
   });
 
   static const _iconSize = 18.0;
+  static const _menuTools = [SelectionToolKind.translate, SelectionToolKind.ai];
 
   final DocumentTextSelection selection;
   final DocumentHighlightsController highlights;
@@ -191,125 +192,126 @@ class DocumentContextMenuContent extends ConsumerWidget {
     }
   }
 
+  List<DocumentHighlightColor> _colorOrder(
+    SelectionTools tools,
+    DocumentHighlight? existing,
+  ) => existing == null
+      ? [
+          tools.highlightColor,
+          for (final color in DocumentHighlightColor.values)
+            if (color != tools.highlightColor) color,
+        ]
+      : DocumentHighlightColor.values;
+
+  List<Widget> _highlightButtons(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    SelectionTools tools,
+    DocumentHighlightDraft draft,
+  ) {
+    final foreground = context.tokens.palette.ink;
+    final toolsNotifier = ref.read(selectionToolsProvider.notifier);
+    final existing = highlights.findOverlapping(
+      draft.pageNumber,
+      draft.startIndex,
+      draft.endIndex,
+    );
+
+    void pick(DocumentHighlightColor color) {
+      if (existing == null) {
+        _addHighlight(context, draft, color);
+      } else {
+        highlights.recolor(existing, color);
+      }
+      toolsNotifier.useHighlightColor(color);
+      dismiss();
+    }
+
+    return [
+      for (final color in _colorOrder(tools, existing))
+        DocumentContextMenuButton(
+          icon: DocumentHighlightSwatch(
+            color: color.value,
+            selected: existing?.color == color,
+          ),
+          semanticsLabel: colorLabel(l10n, color),
+          width: DocumentContextMenuButton.swatchWidth,
+          onPressed: existing?.color == color ? null : () => pick(color),
+        ),
+      const DocumentContextMenuDivider(),
+      if (existing != null)
+        DocumentContextMenuButton(
+          icon: Icon(AppIcons.penOff, size: _iconSize, color: foreground),
+          semanticsLabel: l10n.removeHighlight,
+          onPressed: () {
+            highlights.remove(existing);
+            dismiss();
+          },
+        ),
+      DocumentContextMenuButton(
+        icon: Icon(AppIcons.pencil, size: _iconSize, color: foreground),
+        semanticsLabel: existing?.note.isNotEmpty ?? false
+            ? l10n.editHighlightNote
+            : l10n.contextMenuNote,
+        onPressed: () => _editNote(
+          context,
+          draft,
+          existing,
+          existing?.color ?? tools.highlightColor,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _textButtons(
+    BuildContext context,
+    AppLocalizations l10n,
+    SelectionTools tools,
+  ) {
+    final foreground = context.tokens.palette.ink;
+    if (!selection.hasSelectedText) {
+      return [
+        if (!selection.isSelectingAllText)
+          DocumentContextMenuButton(
+            icon: Icon(AppIcons.textSelect, size: _iconSize, color: foreground),
+            label: l10n.contextMenuSelectAll,
+            showLabel: true,
+            onPressed: selection.selectAllText,
+          ),
+      ];
+    }
+    return [
+      if (selection.isCopyAllowed)
+        DocumentContextMenuButton(
+          icon: Icon(AppIcons.copy, size: _iconSize, color: foreground),
+          semanticsLabel: l10n.contextMenuCopy,
+          onPressed: () => _copy(context),
+        ),
+      for (final kind in _menuTools)
+        _externalButton(context, l10n, tools, kind, foreground),
+      DocumentContextMenuButton(
+        icon: Icon(AppIcons.ellipsis, size: _iconSize, color: foreground),
+        semanticsLabel: l10n.contextMenuMore,
+        onPressed: () => _showMore(context, tools),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final foreground = context.tokens.palette.ink;
     final tools =
         ref.watch(selectionToolsProvider).value ?? const SelectionTools();
-    final toolsNotifier = ref.read(selectionToolsProvider.notifier);
-    final primary = <Widget>[];
-
     final draft = selection.hasSelectedText ? selection.highlightDraft : null;
-    final existing = draft == null
-        ? null
-        : highlights.findOverlapping(
-            draft.pageNumber,
-            draft.startIndex,
-            draft.endIndex,
-          );
-    if (draft != null) {
-      final colors = existing == null
-          ? [
-              tools.highlightColor,
-              for (final color in DocumentHighlightColor.values)
-                if (color != tools.highlightColor) color,
-            ]
-          : DocumentHighlightColor.values;
 
-      for (final color in colors) {
-        final current = existing?.color == color;
-        primary.add(
-          DocumentContextMenuButton(
-            icon: DocumentHighlightSwatch(
-              color: color.value,
-              selected: current,
-            ),
-            semanticsLabel: colorLabel(l10n, color),
-            onPressed: current
-                ? null
-                : () {
-                    if (existing == null) {
-                      _addHighlight(context, draft, color);
-                    } else {
-                      highlights.recolor(existing, color);
-                    }
-                    toolsNotifier.useHighlightColor(color);
-                    dismiss();
-                  },
-          ),
-        );
-      }
-      if (existing != null) {
-        primary.add(
-          DocumentContextMenuButton(
-            icon: Icon(AppIcons.penOff, size: _iconSize, color: foreground),
-            label: l10n.contextMenuRemoveShort,
-            semanticsLabel: l10n.removeHighlight,
-            onPressed: () {
-              highlights.remove(existing);
-              dismiss();
-            },
-          ),
-        );
-      }
-    }
-
-    if (draft != null) {
-      primary.add(
-        DocumentContextMenuButton(
-          icon: Icon(AppIcons.pencil, size: _iconSize, color: foreground),
-          label: l10n.contextMenuNote,
-          semanticsLabel: existing?.note.isNotEmpty ?? false
-              ? l10n.editHighlightNote
-              : l10n.contextMenuNote,
-          onPressed: () => _editNote(
-            context,
-            draft,
-            existing,
-            existing?.color ?? tools.highlightColor,
-          ),
-        ),
-      );
-    }
-
-    if (selection.isCopyAllowed && selection.hasSelectedText) {
-      primary.add(
-        DocumentContextMenuButton(
-          icon: Icon(AppIcons.copy, size: _iconSize, color: foreground),
-          label: l10n.contextMenuCopy,
-          onPressed: () => _copy(context),
-        ),
-      );
-    }
-
-    if (!selection.hasSelectedText && !selection.isSelectingAllText) {
-      primary.add(
-        DocumentContextMenuButton(
-          icon: Icon(AppIcons.textSelect, size: _iconSize, color: foreground),
-          label: l10n.contextMenuSelectAll,
-          onPressed: selection.selectAllText,
-        ),
-      );
-    }
-
-    final rows = <Widget>[
-      if (primary.isNotEmpty) DocumentContextMenuRow(children: primary),
-      if (selection.hasSelectedText)
-        DocumentContextMenuRow(
-          children: [
-            for (final kind in SelectionToolKind.values)
-              _externalButton(context, l10n, tools, kind, foreground),
-            DocumentContextMenuButton(
-              icon: Icon(AppIcons.ellipsis, size: _iconSize, color: foreground),
-              semanticsLabel: l10n.contextMenuMore,
-              onPressed: () => _showMore(context, tools),
-            ),
-          ],
-        ),
-    ];
-
-    return DocumentContextMenu(rows: rows);
+    return DocumentContextMenu(
+      children: [
+        if (draft != null)
+          ..._highlightButtons(context, ref, l10n, tools, draft),
+        ..._textButtons(context, l10n, tools),
+      ],
+    );
   }
 
   Widget _externalButton(
@@ -323,9 +325,7 @@ class DocumentContextMenuContent extends ConsumerWidget {
     final label = SelectionExternalTool.kindLabel(l10n, kind);
     return DocumentContextMenuButton(
       icon: tool.icon(_iconSize, foreground),
-      label: label,
       semanticsLabel: l10n.contextMenuOpensIn(label, tool.label),
-      external: true,
       onPressed: () => _runExternal(context, tool),
       onLongPress: () => _showMore(context, tools),
     );

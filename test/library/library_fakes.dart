@@ -96,6 +96,7 @@ class FakeLibraryApi implements LibraryApi {
   @override
   Future<LibraryApiPage> search(
     String text, {
+    LibrarySearchField field = LibrarySearchField.all,
     required Set<LibraryFormat> formats,
     required int page,
   }) async {

@@ -8,37 +8,48 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../actions/document_highlight_note_prompt.dart';
 import '../contract/document_viewer_controller.dart';
 import 'document_bookmarks.dart';
+import 'document_minimap.dart';
 import 'document_outline.dart';
 
-abstract final class DocumentNotesSheet {
+enum DocumentNavigatorTab { pages, outline, bookmarks, highlights }
+
+abstract final class DocumentNavigatorSheet {
   static void show({
     required BuildContext context,
     required DocumentPageNavigation controller,
     required DocumentBookmarksController bookmarks,
     required DocumentHighlightsController highlights,
+    DocumentNavigatorTab? tab,
   }) => AppRotatedSheet.show(
     context: context,
-    initialSize: 0.6,
-    builder: (context, _, dismiss) => _DocumentNotesTabs(
+    initialSize: 0.7,
+    builder: (context, _, dismiss) => _DocumentNavigatorTabs(
       controller: controller,
       bookmarks: bookmarks,
       highlights: highlights,
+      initialTab:
+          tab ??
+          (controller.outline.isEmpty
+              ? DocumentNavigatorTab.pages
+              : DocumentNavigatorTab.outline),
       onDismiss: dismiss,
     ),
   );
 }
 
-class _DocumentNotesTabs extends StatelessWidget {
-  const _DocumentNotesTabs({
+class _DocumentNavigatorTabs extends StatelessWidget {
+  const _DocumentNavigatorTabs({
     required this.controller,
     required this.bookmarks,
     required this.highlights,
+    required this.initialTab,
     required this.onDismiss,
   });
 
   final DocumentPageNavigation controller;
   final DocumentBookmarksController bookmarks;
   final DocumentHighlightsController highlights;
+  final DocumentNavigatorTab initialTab;
   final VoidCallback onDismiss;
 
   @override
@@ -48,30 +59,47 @@ class _DocumentNotesTabs extends StatelessWidget {
     return AppTabs(
       expands: true,
       scrollable: true,
+      initialIndex: initialTab.index,
       tabs: [
-        AppTab(
-          label: l10n.pdfMenuOutline,
-          child: DocumentOutlineView(
-            controller: controller,
-            onDismiss: onDismiss,
-          ),
-        ),
-        AppTab(
-          label: l10n.pdfMenuBookmarks,
-          child: DocumentBookmarksView(
-            bookmarks: bookmarks,
-            viewerController: controller,
-            onDismiss: onDismiss,
-          ),
-        ),
-        AppTab(
-          label: l10n.exportNotesHighlightsSection,
-          child: DocumentHighlightsView(
-            highlights: highlights,
-            viewerController: controller,
-            onDismiss: onDismiss,
-          ),
-        ),
+        for (final tab in DocumentNavigatorTab.values)
+          switch (tab) {
+            DocumentNavigatorTab.pages => AppTab(
+              label: l10n.pdfMenuPages,
+              child: ListenableBuilder(
+                listenable: bookmarks,
+                builder: (context, _) => DocumentMinimap(
+                  controller: controller,
+                  bookmarkPages: {
+                    for (final bookmark in bookmarks.value) bookmark.pageNumber,
+                  },
+                  onDismiss: onDismiss,
+                ),
+              ),
+            ),
+            DocumentNavigatorTab.outline => AppTab(
+              label: l10n.pdfMenuOutline,
+              child: DocumentOutlineView(
+                controller: controller,
+                onDismiss: onDismiss,
+              ),
+            ),
+            DocumentNavigatorTab.bookmarks => AppTab(
+              label: l10n.pdfMenuBookmarks,
+              child: DocumentBookmarksView(
+                bookmarks: bookmarks,
+                viewerController: controller,
+                onDismiss: onDismiss,
+              ),
+            ),
+            DocumentNavigatorTab.highlights => AppTab(
+              label: l10n.exportNotesHighlightsSection,
+              child: DocumentHighlightsView(
+                highlights: highlights,
+                viewerController: controller,
+                onDismiss: onDismiss,
+              ),
+            ),
+          },
       ],
     );
   }

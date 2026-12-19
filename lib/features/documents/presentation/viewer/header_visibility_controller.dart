@@ -7,11 +7,13 @@ class HeaderVisibilityController extends ChangeNotifier {
 
   bool _visible = true;
   Timer? _autoHideTimer;
+  int _activeInteractions = 0;
 
   bool get visible => _visible;
 
   void scheduleAutoHide() {
     _autoHideTimer?.cancel();
+    if (_activeInteractions > 0) return;
     _autoHideTimer = Timer(_autoHideDelay, () {
       _visible = false;
       notifyListeners();
@@ -19,6 +21,17 @@ class HeaderVisibilityController extends ChangeNotifier {
   }
 
   void cancelAutoHide() => _autoHideTimer?.cancel();
+
+  void beginInteraction() {
+    _activeInteractions++;
+    cancelAutoHide();
+  }
+
+  void endInteraction() {
+    if (_activeInteractions == 0) return;
+    _activeInteractions--;
+    if (_activeInteractions == 0 && _visible) scheduleAutoHide();
+  }
 
   void toggle() {
     _visible = !_visible;

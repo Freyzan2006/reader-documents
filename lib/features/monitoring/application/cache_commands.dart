@@ -14,8 +14,6 @@ final appCacheProvider = Provider<AppCache>(
       const DirectoryAppCache([docxPdfCacheDirectory, getTemporaryDirectory]),
 );
 
-/// In-memory caches emptied together with [appCacheProvider]: library
-/// search results and file lists.
 final memoryCachesProvider = Provider<List<MemoryCache>>(
   (ref) => [ref.watch(libraryMemoryCacheProvider)],
 );

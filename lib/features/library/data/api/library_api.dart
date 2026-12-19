@@ -22,6 +22,7 @@ abstract interface class LibraryApi {
   /// (always a non-empty subset of [LibraryApi.formats]).
   Future<LibraryApiPage> search(
     String text, {
+    LibrarySearchField field = LibrarySearchField.all,
     required Set<LibraryFormat> formats,
     required int page,
   });

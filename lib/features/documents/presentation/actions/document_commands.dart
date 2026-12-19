@@ -1,5 +1,3 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/navigation/app_nav_tab.dart';
@@ -10,9 +8,12 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../../data/doc/doc_text.dart';
 import '../../data/models/document_file.dart';
+import '../../data/models/document_origin.dart';
+import '../../data/models/document_removal.dart';
 import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
 import '../viewer/document_viewer_screen.dart';
+import 'document_removal_dialog.dart';
 
 abstract final class DocumentCommands {
   static Future<void> openFavorites(BuildContext context) =>
@@ -42,8 +43,11 @@ abstract final class DocumentCommands {
     );
   }
 
-  static Future<void> importDocument(BuildContext context, WidgetRef ref) =>
-      _pickAndImport(context, ref);
+  static Future<void> importDocument(
+    BuildContext context,
+    WidgetRef ref, {
+    bool showAllFiles = false,
+  }) => _pickAndImport(context, ref, showAllFiles: showAllFiles);
 
   /// Imports a picked document and immediately opens it, unlike the regular
   /// import used by the FAB and side menu, which only adds it to Documents.
@@ -55,25 +59,31 @@ abstract final class DocumentCommands {
 
   static Future<DocumentFile?> _pickAndImport(
     BuildContext context,
-    WidgetRef ref,
-  ) async {
-    // Android filters by MIME type. A provider can report Markdown as generic
-    // text or binary data, so validate the file extension after selection.
-    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-    final file = await FilePicker.pickFile(
-      type: isAndroid ? FileType.any : FileType.custom,
-      allowedExtensions: isAndroid ? null : DocumentType.supportedExtensions,
-    );
-    final path = file?.path;
-    if (path == null || !context.mounted) return null;
-    return importSelectedFile(context, ref, path);
+    WidgetRef ref, {
+    bool showAllFiles = false,
+  }) async {
+    final device = ref.read(deviceDocumentsProvider);
+    final picked = await device.pick(showAllFiles: showAllFiles);
+    if (picked == null) return null;
+    final file = context.mounted
+        ? await importSelectedFile(
+            context,
+            ref,
+            picked.path,
+            origin: picked.origin,
+          )
+        : null;
+    final uri = picked.origin.originalUri;
+    if (file == null && uri != null) await device.forgetOriginal(uri);
+    return file;
   }
 
   static Future<DocumentFile?> importSelectedFile(
     BuildContext context,
     WidgetRef ref,
-    String path,
-  ) async {
+    String path, {
+    DocumentOrigin origin = const DocumentOrigin.device(),
+  }) async {
     if (!DocumentType.fromPath(path).isSupported) {
       AppToast.show(
         context: context,
@@ -84,7 +94,7 @@ abstract final class DocumentCommands {
     try {
       return await ref
           .read(documentsProvider.notifier)
-          .import(path, consumeSource: true);
+          .import(path, origin: origin, consumeSource: true);
     } on Exception catch (error) {
       final errorMessage = switch (error) {
         InvalidUtf8DocumentText() => (
@@ -137,48 +147,25 @@ abstract final class DocumentCommands {
     );
   }
 
-  static Future<bool> confirmDelete(
+  static Future<DocumentRemoval?> confirmDelete(
     BuildContext context,
     DocumentFile file,
+  ) => DocumentRemovalDialog.show(context, [file]);
+
+  static Future<void> remove(
+    BuildContext context,
+    WidgetRef ref,
+    DocumentRemoval removal,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final bodyParts = l10n.deleteDocumentBody(file.name).split(file.name);
-    final confirmed = await AppDialog.show<bool>(
+    final result = await ref.read(documentsProvider.notifier).remove(removal);
+    if (!result.failedToDeleteOriginals || !context.mounted) return;
+    AppToast.show(
       context: context,
-      title: Text(l10n.deleteDocumentTitle),
-      body: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: bodyParts[0],
-              style: AppText.styleOf(context, AppTextVariant.body),
-            ),
-            TextSpan(
-              text: file.name,
-              style: AppText.styleOf(context, AppTextVariant.annotation),
-            ),
-            if (bodyParts.length > 1)
-              TextSpan(
-                text: bodyParts[1],
-                style: AppText.styleOf(context, AppTextVariant.body),
-              ),
-          ],
-        ),
+      title: Text(
+        AppLocalizations.of(context)!.originalsNotDeleted(result.keptOriginals),
       ),
-      actions: [
-        AppButton(
-          variant: AppButtonVariant.outline,
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        AppButton(
-          variant: AppButtonVariant.danger,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.delete),
-        ),
-      ],
+      variant: AppToastVariant.destructive,
     );
-    return confirmed ?? false;
   }
 
   static Future<void> toggleFavoriteMany(
@@ -256,41 +243,16 @@ abstract final class DocumentCommands {
     );
   }
 
-  static Future<bool> confirmDeleteMany(BuildContext context, int count) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await AppDialog.show<bool>(
-      context: context,
-      title: Text(l10n.deleteSelectedTitle(count)),
-      body: Text(l10n.deleteSelectedBody),
-      actions: [
-        AppButton(
-          variant: AppButtonVariant.outline,
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        AppButton(
-          variant: AppButtonVariant.danger,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.delete),
-        ),
-      ],
-    );
-    return confirmed ?? false;
-  }
-
   static Future<void> deleteSelection(
     BuildContext context,
     WidgetRef ref,
     Iterable<DocumentFile> files, {
     required VoidCallback onDone,
   }) async {
-    final list = files.toList();
-    if (list.isEmpty) return;
-    if (!await confirmDeleteMany(context, list.length)) return;
+    final removal = await DocumentRemovalDialog.show(context, files);
+    if (removal == null || !context.mounted) return;
 
-    await ref
-        .read(documentsProvider.notifier)
-        .deleteMany(list.map((file) => file.path));
+    await remove(context, ref, removal);
     onDone();
   }
 }

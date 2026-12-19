@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_palette.dart';
-import '../tokens/app_radius.dart';
 
 enum AppIconButtonVariant {
   ghost,
@@ -31,7 +30,7 @@ class AppIconButton extends StatelessWidget {
     super.key,
   });
 
-  static const _size = 40.0;
+  static const size = 40.0;
   static const _iconSize = 20.0;
   static const _disabledOpacity = 0.38;
 
@@ -55,14 +54,14 @@ class AppIconButton extends StatelessWidget {
         opacity: active ? 1 : _disabledOpacity,
         child: AppFocusRing(
           visible: state.focused,
-          borderRadius: AppRadii.pill,
+          borderRadius: context.tokens.radii.pill,
           child: AnimatedContainer(
             duration: tokens.motion.quick,
-            width: _size,
-            height: _size,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               color: variant.fill(palette, pressed: state.pressed),
-              shape: BoxShape.circle,
+              borderRadius: context.tokens.radii.pill,
             ),
             child: Icon(
               icon,

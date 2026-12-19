@@ -5,6 +5,7 @@ import 'package:reader_documents/features/documents/application/documents_provid
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_aware_header.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_selection_header.dart';
+import 'package:reader_documents/features/documents/presentation/list/document_stats_summary.dart';
 import 'package:reader_documents/features/library/application/library_downloads_notifier.dart';
 import 'package:reader_documents/features/library/presentation/downloads/library_downloads_indicator.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -37,6 +38,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final activeDownloads = ref.watch(activeLibraryDownloadsProvider);
+    final stats = destination == AppNavDestination.documents
+        ? ref.watch(documentStatsProvider).value
+        : null;
 
     return LibraryDownloadsListener(
       child: AppScaffold(
@@ -44,6 +48,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         header: DocumentSelectionAwareHeader(
           normal: AppHeader(
             title: tabs[currentIndex].label,
+            subtitle: stats?.summary(l10n),
             collapsible: destination != AppNavDestination.home,
             onMenuTap: () => AppSideMenu.show(context, ref),
             menuLabel: l10n.menuTitle,

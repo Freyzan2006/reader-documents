@@ -16,12 +16,13 @@
   "documentsEmpty": "Hozircha hujjatlar yo'q",
   "documentsLoadError": "Hujjatlarni yuklab bo'lmadi",
   "importDocument": "Hujjat import qilish",
+  "showAllFiles": "Barcha fayllarni ko‘rsatish",
   "supportedDocumentFormats": "Qo‘llab-quvvatlanadigan formatlar",
   "formatExtensionCount": "{count} ta kengaytma",
   "unsupportedDocumentFormat": "Fayl formati qoʻllab-quvvatlanmaydi",
   "viewerComingSoon": "Ko'ruvchi tez orada",
   "deleteDocumentTitle": "Hujjatni o'chirish?",
-  "deleteDocumentBody": "\"{name}\" butunlay o'chiriladi.",
+  "deleteDocumentBody": "\"{name}\" faqat ilovada saqlanadi va butunlay oʻchiriladi.",
   "renameDocumentTitle": "Hujjatni qayta nomlash",
   "renameDocumentHint": "Hujjat nomi",
   "addedToFavorites": "Sevimlilarga qoʻshildi",
@@ -55,7 +56,67 @@
       }
     }
   },
-  "deleteSelectedBody": "Tanlangan hujjatlar butunlay oʻchiriladi.",
+  "deleteSelectedBody": "Tanlangan hujjatlar faqat ilovada saqlanadi va butunlay oʻchiriladi.",
+  "removeAction": "Olib tashlash",
+  "removeDocumentTitle": "Ilovadan olib tashlansinmi?",
+  "removeDocumentBody": "\"{name}\" ning ilovadagi nusxasi oʻchiriladi. Qurilmadagi asl fayl qoladi.",
+  "@removeDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeUnknownDocumentBody": "\"{name}\" ilovadan olib tashlanadi. Agar uni qurilmadan import qilgan boʻlsangiz, asl fayl oʻsha yerda qoladi.",
+  "@removeUnknownDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDocumentEverywhereBody": "\"{name}\" ilovadan ham, qurilmadan ham oʻchiriladi. Buni bekor qilib boʻlmaydi.",
+  "@deleteDocumentEverywhereBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOriginalOption": "Asl faylni qurilmadan ham oʻchirish",
+  "removeSelectedTitle": "{count} ta hujjat ilovadan olib tashlansinmi?",
+  "@removeSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeSelectedBody": "Tanlangan hujjatlar ilovadan olib tashlanadi. Import qilingan fayllarning asllari qurilmada qoladi.",
+  "deleteOriginalsOption": "Asllarni qurilmadan ham oʻchirish ({count})",
+  "@deleteOriginalsOption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSelectedEverywhereBody": "Tanlangan hujjatlar ilovadan olib tashlanadi, {count} ta asl fayl esa qurilmadan oʻchiriladi. Buni bekor qilib boʻlmaydi.",
+  "@deleteSelectedEverywhereBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "originalsNotDeleted": "{count, plural, other{{count} ta asl faylni qurilmadan oʻchirib boʻlmadi}}",
+  "@originalsNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "favoritesAddedCount": "Sevimlilarga {count} ta qoʻshildi",
   "@favoritesAddedCount": {
     "placeholders": {
@@ -86,7 +147,9 @@
   "viewAsGrid": "To'r ko'rinishida",
   "viewAsList": "Ro'yxat ko'rinishida",
   "openingFile": "«{name}» ochilmoqda…",
-  "favoritesEmptyHint": "Ro'yxatda hujjatni o'ngga suring yoki o'qish rejimida yulduzchani bosing — u shu yerda paydo bo'ladi.",
+  "favoritesEmptyHint": "Quyidagi tugma orqali hujjatlarni tanlang, o'qish rejimida yulduzchani bosing yoki ro'yxatda hujjatni o'ngga suring.",
+  "favoritesEmptyHintGrid": "Quyidagi tugma orqali hujjatlarni tanlang, o'qish rejimida yulduzchani bosing yoki ro'yxatda hujjatni bosib turing.",
+  "favoritesPickAction": "Hujjatlarni tanlash",
   "openDocuments": "Hujjatlarni ochish",
   "openedToday": "bugun",
   "openedYesterday": "kecha",

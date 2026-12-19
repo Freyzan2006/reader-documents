@@ -4,7 +4,6 @@ import '../data_display/text.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 
 class AppCheckMark extends StatelessWidget {
   const AppCheckMark({
@@ -22,7 +21,7 @@ class AppCheckMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final palette = tokens.palette;
-    final radius = round ? AppRadii.pill : AppRadii.xs;
+    final radius = round ? context.tokens.radii.pill : context.tokens.radii.xs;
 
     return AnimatedContainer(
       duration: tokens.motion.quick,
@@ -74,7 +73,7 @@ class AppCheckbox extends StatelessWidget {
             children: [
               AppFocusRing(
                 visible: state.focused,
-                borderRadius: AppRadii.xs,
+                borderRadius: context.tokens.radii.xs,
                 child: AppCheckMark(checked: value),
               ),
               if (text != null) Flexible(child: AppText(text)),

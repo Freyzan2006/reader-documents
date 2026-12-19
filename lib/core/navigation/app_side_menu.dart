@@ -5,7 +5,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/menu/continue_reading_menu_section.dart';
-import 'package:reader_documents/features/documents/presentation/menu/import_document_menu_button.dart';
+import 'package:reader_documents/features/documents/presentation/menu/document_import_menu_actions.dart';
 import 'package:reader_documents/features/documents/presentation/menu/recent_documents_menu_section.dart';
 import 'package:reader_documents/features/settings/presentation/menu/theme_mode_switcher.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
@@ -32,10 +32,14 @@ class AppSideMenuActions {
     await DocumentCommands.open(context, file);
   }
 
-  Future<void> importDocument() async {
+  Future<void> importDocument({bool showAllFiles = false}) async {
     await controller.close();
     if (!context.mounted) return;
-    await DocumentCommands.importDocument(context, ref);
+    await DocumentCommands.importDocument(
+      context,
+      ref,
+      showAllFiles: showAllFiles,
+    );
   }
 
   Future<void> openFavorites() async {
@@ -101,8 +105,10 @@ abstract final class AppSideMenu {
                 AppSpacing.lg,
                 AppSpacing.md,
               ),
-              child: ImportDocumentMenuButton(
+              child: DocumentImportMenuActions(
                 onPressed: actions.importDocument,
+                onShowAllFiles: () =>
+                    actions.importDocument(showAllFiles: true),
               ),
             ),
             const AppDivider(),

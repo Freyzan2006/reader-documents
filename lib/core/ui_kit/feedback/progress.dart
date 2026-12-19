@@ -61,7 +61,7 @@ class _AppProgressState extends State<AppProgress>
   @override
   Widget build(BuildContext context) {
     final palette = context.tokens.palette;
-    final radius = BorderRadius.circular(widget.height / 2);
+    final radius = context.tokens.radii.circular(widget.height / 2);
     final fill = widget.fillColor ?? palette.ink;
     final value = widget.value;
 

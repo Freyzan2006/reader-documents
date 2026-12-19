@@ -115,7 +115,7 @@ class LibraryCover extends ConsumerWidget {
     final url = previews.enabled(context.tokens.graphics) ? this.url : null;
 
     return ClipRRect(
-      borderRadius: AppRadii.sm,
+      borderRadius: context.tokens.radii.sm,
       child: SizedBox(
         width: LibraryBookTile.coverWidth,
         height: LibraryBookTile.coverHeight,

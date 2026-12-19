@@ -12,9 +12,11 @@ abstract final class AppIcons {
   static const bookmark = LucideIcons.bookmark;
   static const bookmarkCheck = LucideIcons.bookmarkCheck;
   static const camera = LucideIcons.camera;
+  static const chartPie = LucideIcons.chartPie;
   static const check = LucideIcons.check;
   static const checkCheck = LucideIcons.checkCheck;
   static const chevronDown = LucideIcons.chevronDown;
+  static const chevronsUpDown = LucideIcons.chevronsUpDown;
   static const chevronRight = LucideIcons.chevronRight;
   static const chevronUp = LucideIcons.chevronUp;
   static const code = LucideIcons.code;
@@ -29,11 +31,13 @@ abstract final class AppIcons {
   static const files = LucideIcons.files;
   static const fileText = LucideIcons.fileText;
   static const fileWarning = LucideIcons.fileWarning;
+  static const folder = LucideIcons.folder;
   static const folderPlus = LucideIcons.folderPlus;
   static const gift = LucideIcons.gift;
   static const hardDrive = LucideIcons.hardDrive;
   static const highlighter = LucideIcons.highlighter;
   static const history = LucideIcons.history;
+  static const undo = LucideIcons.undo2;
   static const house = LucideIcons.house;
   static const lamp = LucideIcons.lamp;
   static const library = LucideIcons.libraryBig;
@@ -55,6 +59,8 @@ abstract final class AppIcons {
   static const quote = LucideIcons.quote;
   static const pencil = LucideIcons.pencil;
   static const rotateCw = LucideIcons.rotateCw;
+  static const type = LucideIcons.type;
+  static const zoomIn = LucideIcons.zoomIn;
   static const search = LucideIcons.search;
   static const send = LucideIcons.send;
   static const settings = LucideIcons.settings;

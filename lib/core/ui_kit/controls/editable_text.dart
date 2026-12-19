@@ -104,7 +104,7 @@ class _AppEditableTextState extends State<AppEditableText>
       backgroundCursorColor: palette.ink3,
       cursorWidth: 2,
       cursorRadius: const Radius.circular(1),
-      selectionColor: palette.ink.withValues(alpha: 0.2),
+      selectionColor: palette.ink.withValues(alpha: 0.16),
       selectionControls: widget.enabled ? _selectionControls : null,
       contextMenuBuilder: AppTextContextMenu.builder,
       obscureText: widget.obscureText,

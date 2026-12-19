@@ -131,7 +131,7 @@ class _ExpandableFormatState extends State<_ExpandableFormat> {
               onPressed: () => setState(() => _expanded = !_expanded),
               builder: (context, state) => AppFocusRing(
                 visible: state.focused,
-                borderRadius: AppRadii.md,
+                borderRadius: context.tokens.radii.md,
                 child: ColoredBox(
                   color: state.pressed
                       ? palette.shade
@@ -190,10 +190,10 @@ class _FormatCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.paper,
-        borderRadius: AppRadii.md,
+        borderRadius: context.tokens.radii.md,
         border: Border.all(color: palette.rule),
       ),
-      child: ClipRRect(borderRadius: AppRadii.md, child: child),
+      child: ClipRRect(borderRadius: context.tokens.radii.md, child: child),
     );
   }
 }
@@ -256,7 +256,7 @@ class _FormatIcon extends StatelessWidget {
       height: AppSpacing.xl2,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: AppRadii.sm,
+        borderRadius: context.tokens.radii.sm,
       ),
       child: Icon(icon, size: 18, color: color),
     );
@@ -277,7 +277,7 @@ class _Extensions extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: context.tokens.palette.shade,
-            borderRadius: AppRadii.xs,
+            borderRadius: context.tokens.radii.xs,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(

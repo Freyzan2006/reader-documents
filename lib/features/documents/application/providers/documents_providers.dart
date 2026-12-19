@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:reader_documents/features/documents/data/device/device_documents.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/repositories/bookmarks_repository.dart';
 import 'package:reader_documents/core/storage/document_keys.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
+import 'package:reader_documents/features/documents/data/repositories/document_origins_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_titles_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/favorites_repository.dart';
@@ -38,6 +40,14 @@ import 'document_stats.dart';
 
 final documentsRepositoryProvider = Provider<DocumentsRepository>(
   (ref) => const DocumentsRepository(),
+);
+
+final documentOriginsRepositoryProvider = Provider<DocumentOriginsRepository>(
+  (ref) => const DocumentOriginsRepository(),
+);
+
+final deviceDocumentsProvider = Provider<DeviceDocuments>(
+  (ref) => DeviceDocuments.forPlatform(),
 );
 
 /// Every per-document store; cleared when a document is deleted.
@@ -166,6 +176,16 @@ final favoriteDocumentsProvider = Provider<AsyncValue<List<DocumentFile>>>((
   return documents.whenData(
     (files) => files.where((file) => favorites.contains(file.path)).toList(),
   );
+});
+
+final favoriteCandidatesProvider = Provider<List<DocumentFile>>((ref) {
+  final documents = ref.watch(documentsProvider).value ?? const [];
+  final favorites = ref.watch(favoritesProvider).value ?? const {};
+
+  return [
+    for (final file in documents)
+      if (!favorites.contains(file.path)) file,
+  ];
 });
 
 /// The saved reading-progress page for a document, or `null` if it's never

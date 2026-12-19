@@ -2,9 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_palette.dart';
 import '../theme/graphics_mode.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 class AppSegment<T> {
@@ -47,10 +45,12 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
   List<GlobalKey> _keys = const [];
   Rect? _plate;
 
-  static BoxDecoration _plateDecoration(AppPalette palette) => BoxDecoration(
-    color: palette.sheet,
-    borderRadius: BorderRadius.circular(6),
-    border: Border.all(color: palette.rule),
+  static const _plateRadius = 6.0;
+
+  static BoxDecoration _plateDecoration(AppTokens tokens) => BoxDecoration(
+    color: tokens.palette.sheet,
+    borderRadius: tokens.radii.circular(_plateRadius),
+    border: Border.all(color: tokens.palette.rule),
   );
 
   void _syncKeys() {
@@ -91,7 +91,7 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
       padding: const EdgeInsets.all(AppSegmented._inset),
       decoration: BoxDecoration(
         color: palette.shade,
-        borderRadius: AppRadii.sm,
+        borderRadius: context.tokens.radii.sm,
       ),
       child: Stack(
         key: _stackKey,
@@ -101,7 +101,7 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
               rect: plate,
               duration: tokens.motion.quick,
               curve: AppMotion.curve,
-              child: DecoratedBox(decoration: _plateDecoration(palette)),
+              child: DecoratedBox(decoration: _plateDecoration(tokens)),
             ),
           Row(
             mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
@@ -123,7 +123,7 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
                       alignment: Alignment.center,
                       decoration: drawPlate || segment.value != widget.value
                           ? null
-                          : _plateDecoration(palette),
+                          : _plateDecoration(tokens),
                       child: _SegmentContent(
                         segment: segment,
                         color: segment.value == widget.value

@@ -6,7 +6,6 @@ import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../theme/graphics_mode.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -195,7 +194,7 @@ class _Toast extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: palette.ink,
-                borderRadius: AppRadii.sm,
+                borderRadius: context.tokens.radii.sm,
                 boxShadow: tokens.elevation.pop,
               ),
               child: Row(

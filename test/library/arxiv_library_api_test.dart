@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/library/data/api/arxiv/arxiv_library_api.dart';
 import 'package:reader_documents/features/library/data/models/library_format.dart';
+import 'package:reader_documents/features/library/data/models/library_query.dart';
 
 import 'library_fakes.dart';
 
@@ -23,6 +24,25 @@ const _feed = '''<?xml version="1.0" encoding="UTF-8"?>
 </feed>''';
 
 void main() {
+  test('builds field-specific queries for author and title', () {
+    expect(
+      ArxivLibraryApi.searchUrl(
+        'Stanislaw Lem',
+        0,
+        field: LibrarySearchField.author,
+      )!.queryParameters['search_query'],
+      'au:Stanislaw AND au:Lem',
+    );
+    expect(
+      ArxivLibraryApi.searchUrl(
+        'Solaris',
+        0,
+        field: LibrarySearchField.title,
+      )!.queryParameters['search_query'],
+      'ti:Solaris',
+    );
+  });
+
   test('builds an AND query of sanitised words', () {
     final url = ArxivLibraryApi.searchUrl('graph "theory" (2020)', 2)!;
     expect(

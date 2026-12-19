@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 import 'badge.dart';
 
@@ -34,7 +33,10 @@ class AppTag extends StatelessWidget {
     return Container(
       height: _height,
       padding: EdgeInsets.only(left: 8, right: onRemove == null ? 8 : 2),
-      decoration: BoxDecoration(color: fill, borderRadius: AppRadii.xs),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: context.tokens.radii.xs,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 2,

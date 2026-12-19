@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_origin.dart';
 import 'package:reader_documents/features/library/application/library_downloads_notifier.dart';
 import 'package:reader_documents/features/library/application/library_providers.dart';
 import 'package:reader_documents/features/library/data/models/library_book.dart';
@@ -27,6 +28,7 @@ class _RecordingDocumentsNotifier extends DocumentsNotifier {
   @override
   Future<DocumentFile> import(
     String sourcePath, {
+    required DocumentOrigin origin,
     bool consumeSource = false,
   }) async {
     imported.add(sourcePath);

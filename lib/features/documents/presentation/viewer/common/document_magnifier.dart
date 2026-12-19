@@ -10,65 +10,30 @@ class DocumentMagnifier extends StatelessWidget {
     super.key,
   });
 
-  static const _targetSize = 96.0;
-  static const _frameColor = Color(0xFF1A1A1A);
-
-  static const _invertColorFilter = ColorFilter.matrix([
-    -1,
-    0,
-    0,
-    0,
-    255,
-    0,
-    -1,
-    0,
-    0,
-    255,
-    0,
-    0,
-    -1,
-    0,
-    255,
-    0,
-    0,
-    0,
-    1,
-    0,
-  ]);
+  static const _targetSize = 72.0;
+  static const _paper = Color(0xFFFFFFFF);
 
   final Widget content;
   final Size contentSize;
 
   @override
   Widget build(BuildContext context) {
-    final radius = AppRadii.lg;
+    final tokens = context.tokens;
     final scale = _targetSize / math.min(contentSize.width, contentSize.height);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: _frameColor,
-        borderRadius: radius,
-        border: Border.all(color: context.tokens.palette.ink, width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
+        color: _paper,
+        borderRadius: context.tokens.radii.pill,
+        border: Border.all(color: tokens.palette.rule),
+        boxShadow: tokens.elevation.pop,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: ClipRRect(
-          borderRadius: AppRadii.md,
-          child: SizedBox(
-            width: contentSize.width * scale,
-            height: contentSize.height * scale,
-            child: ColorFiltered(
-              colorFilter: _invertColorFilter,
-              child: content,
-            ),
-          ),
+      child: ClipRRect(
+        borderRadius: context.tokens.radii.pill,
+        child: SizedBox(
+          width: contentSize.width * scale,
+          height: contentSize.height * scale,
+          child: content,
         ),
       ),
     );

@@ -41,7 +41,6 @@
   "developerTelegram": "Telegram-канал",
   "developerInstagram": "Instagram",
   "developerGitHub": "GitHub",
-  "developerPrivacyPolicy": "Политика конфиденциальности",
   "effectsSectionTitle": "Визуальные эффекты",
   "effectsSectionHint": "Анимации и эффекты интерфейса. «Производительность» делает приложение быстрее и плавнее на старых устройствах.",
   "effectsQuality": "Качество",
@@ -81,15 +80,13 @@
   "themeTitle": "Тема",
   "resetHintsTitle": "Сбросить подсказки",
   "resetHintsHint": "Показать все подсказки заново",
-  "resetHintsAction": "Сбросить",
   "hintsResetToast": "Подсказки появятся снова",
   "recentShortcutsHint": "Нажмите и удерживайте иконку приложения, чтобы открыть недавние документы",
-  "clearCacheTitle": "Очистить кэш",
   "exportAllTitle": "Экспортировать все документы",
-  "exportAllHint": "Документы хранятся только в приложении и удаляются вместе с ним. Сохраните копию в другом месте.",
+  "exportAllHint": "Копия на случай удаления приложения",
   "exportAllAction": "Экспорт",
   "exportAllEmptyToast": "Нет документов для экспорта",
-  "clearCacheHint": "Превью документов, временные файлы и результаты поиска в Библиотеке",
+  "clearCacheHint": "Превью, временные файлы, поиск",
   "clearCacheAction": "Очистить",
   "cacheClearedToast": "Кэш очищен · освобождено {size}",
   "@cacheClearedToast": {
@@ -103,7 +100,27 @@
   "cacheClearedPlainToast": "Кэш очищен",
   "clearDocumentHistoryTitle": "Очистить историю документов",
   "clearDocumentHistoryHint": "Забыть недавно открытые документы",
-  "clearDocumentHistoryAction": "Очистить историю",
   "documentHistoryClearedToast": "История документов очищена",
-  "documentHistoryAlreadyEmptyToast": "История документов уже пуста"
+  "documentHistoryAlreadyEmptyToast": "История документов уже пуста",
+  "monitoringTitle": "Мониторинг",
+  "monitoringSubtitle": "Документы и кэш",
+  "monitoringEmpty": "Документов пока нет, место не занято",
+  "monitoringLoadError": "Не удалось посчитать занятое место",
+  "monitoringDocumentsCaption": "Документы",
+  "monitoringCopiesHint": "Учитываются копии в приложении. Оригиналы на устройстве сюда не входят.",
+  "monitoringTotalSection": "Занято места",
+  "monitoringDocumentsRow": "Документы",
+  "monitoringCacheRow": "Кэш",
+  "monitoringTotalRow": "Всего",
+  "monitoringOtherFormats": "Другие: {formats}",
+  "@monitoringOtherFormats": {
+    "placeholders": {
+      "formats": {
+        "type": "String"
+      }
+    }
+  },
+  "cornersSectionTitle": "Углы",
+  "cornersRounded": "Скруглённые",
+  "cornersSharp": "Острые"
 }

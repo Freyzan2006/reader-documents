@@ -27,7 +27,7 @@ class AppTheme extends StatelessWidget {
           data: IconThemeData(color: palette.ink, size: _iconSize),
           child: DefaultSelectionStyle(
             cursorColor: palette.ink,
-            selectionColor: palette.ink.withValues(alpha: 0.2),
+            selectionColor: palette.ink.withValues(alpha: 0.16),
             child: child!,
           ),
         ),

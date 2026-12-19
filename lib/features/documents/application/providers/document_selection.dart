@@ -43,7 +43,9 @@ class DocumentSelectionNotifier extends Notifier<DocumentSelection> {
     );
   }
 
-  void clear() => state = const DocumentSelection();
+  void clear() {
+    if (ref.mounted) state = const DocumentSelection();
+  }
 
   void sync(List<DocumentFile> available) {
     final paths = available.map((file) => file.path).toSet();

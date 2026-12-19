@@ -43,10 +43,11 @@ class ArxivLibraryApi implements LibraryApi {
   @override
   Future<LibraryApiPage> search(
     String text, {
+    LibrarySearchField field = LibrarySearchField.all,
     required Set<LibraryFormat> formats,
     required int page,
   }) async {
-    final url = searchUrl(text, page);
+    final url = searchUrl(text, page, field: field);
     if (url == null) return LibraryApiPage.empty;
     await _throttle();
     return parseFeed(await _getWithRetry(url), page: page);
@@ -65,7 +66,11 @@ class ArxivLibraryApi implements LibraryApi {
   }
 
   /// `null` when [text] has no searchable word left after sanitising.
-  static Uri? searchUrl(String text, int page) {
+  static Uri? searchUrl(
+    String text,
+    int page, {
+    LibrarySearchField field = LibrarySearchField.all,
+  }) {
     final terms = [
       for (final word in text.split(RegExp(r'\s+')))
         if (word.replaceAll(RegExp(r'[^\p{L}\p{N}._-]', unicode: true), '')
@@ -75,7 +80,16 @@ class ArxivLibraryApi implements LibraryApi {
     if (terms.isEmpty) return null;
 
     return Uri.https('export.arxiv.org', '/api/query', {
-      'search_query': terms.map((term) => 'all:$term').join(' AND '),
+      'search_query': terms
+          .map(
+            (term) =>
+                '${switch (field) {
+                  LibrarySearchField.all => 'all',
+                  LibrarySearchField.author => 'au',
+                  LibrarySearchField.title => 'ti',
+                }}:$term',
+          )
+          .join(' AND '),
       'start': '${page * pageSize}',
       'max_results': '$pageSize',
     });

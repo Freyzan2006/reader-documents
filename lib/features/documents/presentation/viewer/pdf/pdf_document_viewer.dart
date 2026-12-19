@@ -31,6 +31,7 @@ class PdfDocumentViewer extends DocumentViewer {
 
   static const _maxImageBytesCachedOnMemory = 40 * 1024 * 1024;
   static const _pageCacheExtent = 0.5;
+  static const _handleHitWidth = 28.0;
 
   @override
   State<PdfDocumentViewer> createState() => _PdfDocumentViewerState();
@@ -73,7 +74,7 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
     for (final highlight in widget.highlights.value) {
       if (highlight.pageNumber != page.pageNumber) continue;
       final paint = Paint()
-        ..color = highlight.color.value.withValues(alpha: 0.4);
+        ..color = highlight.color.value.withValues(alpha: 0.5);
       for (final rect in highlight.rects) {
         final screenRect = rect
             .toPdfRect()
@@ -132,6 +133,34 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
     Offset magnifierPosition,
   ) => widget.buildMagnifier(context, magnifierContent, magnifierContentSize);
 
+  double _lineHeightOf(PdfTextSelectionAnchor anchor) =>
+      anchor.rect.height * _rawController.currentZoom;
+
+  Widget _buildSelectionHandle(
+    BuildContext context,
+    PdfTextSelectionAnchor anchor,
+    PdfViewerTextSelectionAnchorHandleState state,
+  ) => AppSelectionHandle(
+    kind: anchor.type == PdfTextSelectionAnchorType.a
+        ? AppSelectionHandleKind.start
+        : AppSelectionHandleKind.end,
+    lineHeight: _lineHeightOf(anchor),
+    color: PageMarkColors.handle,
+    width: PdfDocumentViewer._handleHitWidth,
+  );
+
+  Offset _selectionHandleOffset(
+    BuildContext context,
+    PdfTextSelectionAnchor anchor,
+    PdfViewerTextSelectionAnchorHandleState state,
+  ) {
+    const half = PdfDocumentViewer._handleHitWidth / 2;
+    final lineHeight = _lineHeightOf(anchor);
+    return anchor.type == PdfTextSelectionAnchorType.a
+        ? Offset(half, lineHeight)
+        : Offset(-half, -lineHeight);
+  }
+
   Widget _buildErrorBanner(
     BuildContext context,
     Object error,
@@ -182,6 +211,8 @@ class _PdfDocumentViewerState extends State<PdfDocumentViewer> {
           matchTextColor: PageMarkColors.searchMatch,
           activeMatchTextColor: PageMarkColors.activeSearchMatch,
           textSelectionParams: PdfTextSelectionParams(
+            buildSelectionHandle: _buildSelectionHandle,
+            calcSelectionHandleOffset: _selectionHandleOffset,
             magnifier: PdfViewerSelectionMagnifierParams(
               builder: _buildMagnifier,
             ),

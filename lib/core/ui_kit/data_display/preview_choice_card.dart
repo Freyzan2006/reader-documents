@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../controls/checkbox.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -15,6 +14,7 @@ class AppPreviewChoiceCard extends StatelessWidget {
     required this.onPressed,
     this.sub,
     this.semanticsLabel,
+    this.previewAspectRatio = portrait,
     super.key,
   });
 
@@ -25,6 +25,10 @@ class AppPreviewChoiceCard extends StatelessWidget {
   final VoidCallback onPressed;
 
   final String? semanticsLabel;
+  final double previewAspectRatio;
+
+  static const portrait = 3 / 4;
+  static const landscape = 4 / 3;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class AppPreviewChoiceCard extends StatelessWidget {
           duration: tokens.motion.quick,
           padding: const EdgeInsets.fromLTRB(6, 6, 6, AppSpacing.sm),
           foregroundDecoration: BoxDecoration(
-            borderRadius: AppRadii.md,
+            borderRadius: context.tokens.radii.md,
             border: Border.all(
               color: selected ? palette.ink : palette.rule,
               width: selected ? 2 : 1,
@@ -53,7 +57,7 @@ class AppPreviewChoiceCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: palette.sheet,
-            borderRadius: AppRadii.md,
+            borderRadius: context.tokens.radii.md,
           ),
           child: Stack(
             children: [
@@ -61,7 +65,7 @@ class AppPreviewChoiceCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.sm,
                 children: [
-                  AspectRatio(aspectRatio: 3 / 4, child: preview),
+                  AspectRatio(aspectRatio: previewAspectRatio, child: preview),
                   Text(
                     label,
                     textAlign: TextAlign.center,
@@ -97,7 +101,7 @@ class AppPreviewChoiceCard extends StatelessWidget {
                   right: 6,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
+                      borderRadius: tokens.radii.pill,
                       border: Border.all(
                         color: palette.sheet,
                         width: 2,

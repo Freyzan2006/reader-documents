@@ -6,3 +6,4 @@ export 'segmented.dart';
 export 'side_nav_item.dart';
 export 'selection_header.dart';
 export 'tabs.dart';
+export 'title_island.dart';

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_removal.dart';
 
 import '../../application/documents_providers.dart';
 import '../actions/document_commands.dart';
@@ -25,8 +26,8 @@ class PaginatedDocumentList extends ConsumerStatefulWidget {
 
   final List<DocumentFile> files;
   final ValueChanged<DocumentFile> onOpen;
-  final Future<bool> Function(DocumentFile file) confirmDelete;
-  final ValueChanged<DocumentFile> onDelete;
+  final Future<DocumentRemoval?> Function(DocumentFile file) confirmDelete;
+  final ValueChanged<DocumentRemoval> onDelete;
   final DocumentsLayout layout;
 
   @override
@@ -36,6 +37,7 @@ class PaginatedDocumentList extends ConsumerStatefulWidget {
 
 class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
   int _page = 0;
+  final _pendingRemovals = <String, DocumentRemoval>{};
 
   @override
   void initState() {
@@ -72,7 +74,15 @@ class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
       await DocumentCommands.toggleFavorite(context, ref, file);
       return false;
     }
-    return widget.confirmDelete(file);
+    final removal = await widget.confirmDelete(file);
+    if (removal == null) return false;
+    _pendingRemovals[file.path] = removal;
+    return true;
+  }
+
+  void _dismissed(DocumentFile file) {
+    final removal = _pendingRemovals.remove(file.path);
+    if (removal != null) widget.onDelete(removal);
   }
 
   @override
@@ -92,14 +102,16 @@ class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!selecting)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
               0,
               AppSpacing.lg,
               AppSpacing.sm,
             ),
-            child: DocumentGestureHintBanner(),
+            child: DocumentGestureHintBanner(
+              swipe: !widget.layout.useCardRow(context.screenSize),
+            ),
           ),
         if (widget.layout.useCardRow(context.screenSize))
           _DocumentGrid(
@@ -129,7 +141,7 @@ class _PaginatedDocumentListState extends ConsumerState<PaginatedDocumentList> {
                 confirmDismiss: selecting
                     ? null
                     : (direction) => _confirmDismiss(file, direction),
-                onDismissed: () => widget.onDelete(file),
+                onDismissed: () => _dismissed(file),
                 background: AppDismissibleAction(
                   icon: AppIcons.star,
                   color: context.tokens.palette.ink,

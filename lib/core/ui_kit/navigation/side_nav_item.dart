@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -38,7 +37,7 @@ class AppSideNavItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected ? palette.shade : null,
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
         ),
         child: Row(
           spacing: AppSpacing.md,

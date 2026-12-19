@@ -7,7 +7,6 @@ import '../data_display/empty_state.dart';
 import '../data_display/list.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import 'barrier.dart';
 import 'rotation.dart';
@@ -23,6 +22,7 @@ class AppCommandItem {
     this.subtitle,
     this.value,
     this.keywords = const [],
+    this.selected = false,
   });
 
   final String label;
@@ -31,6 +31,7 @@ class AppCommandItem {
   final String? subtitle;
   final String? value;
   final List<String> keywords;
+  final bool selected;
   final VoidCallback onSelect;
 
   bool matches(String lowerQuery) =>
@@ -89,6 +90,7 @@ abstract final class AppCommandSidePanel {
     AppEdge? side,
     double panelFraction = 0.6,
     AppBarrierVariant? barrierVariant,
+    VoidCallback? onClosed,
   }) {
     final quarterTurns = AppRotation.of(context);
     final resolvedSide = side ?? AppRotation.bottomEdge(context);
@@ -98,6 +100,7 @@ abstract final class AppCommandSidePanel {
       side: resolvedSide,
       panelFraction: panelFraction,
       barrierVariant: barrierVariant,
+      onClosed: onClosed,
       builder: (context, controller) => RotatedBox(
         quarterTurns: quarterTurns,
         child: ScrollConfiguration(
@@ -110,7 +113,11 @@ abstract final class AppCommandSidePanel {
                   for (final item in items)
                     AppListRow(
                       title: item.label,
+                      subtitle: item.subtitle,
                       prefix: item.prefix,
+                      trailing: item.selected
+                          ? const Icon(AppIcons.check, size: 18)
+                          : null,
                       onTap: () {
                         controller.close();
                         item.onSelect();
@@ -431,7 +438,7 @@ class _EnterHint extends StatelessWidget {
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
-          borderRadius: AppRadii.xs,
+          borderRadius: context.tokens.radii.xs,
           border: Border.all(color: palette.ruleStrong),
         ),
         child: Icon(AppIcons.cornerDownLeft, size: 12, color: palette.ink3),

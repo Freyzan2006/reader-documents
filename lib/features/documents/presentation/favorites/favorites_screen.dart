@@ -13,6 +13,8 @@ import '../actions/document_commands.dart';
 import '../list/document_list.dart';
 import '../list/document_selection_aware_header.dart';
 import '../list/document_selection_header.dart';
+import '../list/document_stats_summary.dart';
+import 'favorites_picker.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -56,6 +58,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         AppSettings.defaults.documentsLayout;
     final grid = layout.useCardRow(context.screenSize);
     final hasFavorites = (stats?.count ?? 0) > 0;
+    final canPick = ref.watch(favoriteCandidatesProvider).isNotEmpty;
     final visible = favorites.whenData(
       (files) => files.where((file) => _filter.matches(file.type)).toList(),
     );
@@ -64,10 +67,17 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       header: DocumentSelectionAwareHeader(
         normal: AppHeader(
           title: l10n.homeFavoritesTitle,
+          subtitle: hasFavorites ? stats!.summary(l10n) : null,
           collapsible: true,
           backLabel: l10n.goBack,
           onBackTap: () => Navigator.of(context).maybePop(),
           actions: [
+            if (hasFavorites && canPick)
+              AppIconButton(
+                icon: AppIcons.plus,
+                semanticsLabel: l10n.favoritesPickAction,
+                onPressed: () => FavoritesPicker.show(context, ref),
+              ),
             if (hasFavorites)
               AppIconButton(
                 icon: grid ? AppIcons.list : AppIcons.layoutGrid,
@@ -96,7 +106,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
               children: [
                 AppLargeTitle(
                   title: l10n.homeFavoritesTitle,
-                  summary: hasFavorites ? _summary(l10n, stats!) : null,
+                  summary: hasFavorites ? stats!.summary(l10n) : null,
                 ),
                 if (hasFavorites) ...[
                   _FavoritesFilterBar(
@@ -116,20 +126,32 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       : AppEmptyState(
                           icon: AppIcons.star,
                           message: l10n.favoritesEmpty,
-                          description: l10n.favoritesEmptyHint,
-                          action: AppButton(
-                            variant: AppButtonVariant.outline,
-                            mainAxisSize: MainAxisSize.min,
-                            prefix: const Icon(AppIcons.fileText),
-                            onPressed: _openDocuments,
-                            child: Text(l10n.openDocuments),
-                          ),
+                          description: canPick
+                              ? grid
+                                    ? l10n.favoritesEmptyHintGrid
+                                    : l10n.favoritesEmptyHint
+                              : null,
+                          action: canPick
+                              ? AppButton(
+                                  mainAxisSize: MainAxisSize.min,
+                                  prefix: const Icon(AppIcons.plus),
+                                  onPressed: () =>
+                                      FavoritesPicker.show(context, ref),
+                                  child: Text(l10n.favoritesPickAction),
+                                )
+                              : AppButton(
+                                  variant: AppButtonVariant.outline,
+                                  mainAxisSize: MainAxisSize.min,
+                                  prefix: const Icon(AppIcons.fileText),
+                                  onPressed: _openDocuments,
+                                  child: Text(l10n.openDocuments),
+                                ),
                         ),
                   onOpen: (file) => DocumentCommands.open(context, file),
                   confirmDelete: (file) =>
                       DocumentCommands.confirmDelete(context, file),
-                  onDelete: (file) =>
-                      ref.read(documentsProvider.notifier).delete(file.path),
+                  onDelete: (removal) =>
+                      DocumentCommands.remove(context, ref, removal),
                 ),
               ],
             ),
@@ -138,10 +160,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       ),
     );
   }
-
-  String _summary(AppLocalizations l10n, DocumentStats stats) =>
-      '${l10n.menuDocumentsCount(stats.count)} · '
-      '${DocumentFile.formatBytes(stats.totalBytes)}';
 }
 
 class _FavoritesFilterBar extends StatelessWidget {

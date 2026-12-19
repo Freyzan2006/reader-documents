@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -5,12 +7,13 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../application/library_providers.dart';
 import '../application/library_search_notifier.dart';
-import '../data/models/library_format.dart';
 import '../data/models/library_query.dart';
 import '../data/repositories/library_repository.dart';
 import 'library_book_sheet.dart';
 import 'library_book_tile.dart';
 import 'library_errors.dart';
+import 'library_filters_button.dart';
+import 'library_filters_sheet.dart';
 
 /// The Library tab: search free online books and download them into
 /// Documents.
@@ -25,32 +28,69 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  static const _searchDelay = Duration(milliseconds: 600);
+
+  Timer? _searchTimer;
   late final _searchController = TextEditingController(
     text: ref.read(libraryQueryProvider).text,
   );
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    ref
-        .read(librarySearchProvider.notifier)
-        .search(ref.read(libraryQueryProvider));
+    _search(ref.read(libraryQueryProvider));
   }
 
-  void _update(LibraryQuery query, {bool resubmit = false}) {
+  void _search(LibraryQuery query) {
+    _searchTimer?.cancel();
+    ref.read(librarySearchProvider.notifier).search(query);
+  }
+
+  void _scheduleSearch() {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(_searchDelay, () {
+      if (mounted) _search(ref.read(libraryQueryProvider));
+    });
+  }
+
+  void _updateText(String text) {
+    final query = ref.read(libraryQueryProvider).withText(text);
     ref.read(libraryQueryProvider.notifier).update(query);
-    final submitted = ref.read(librarySearchProvider);
     if (query.isBlank) {
-      if (submitted.status != LibrarySearchStatus.idle) {
-        ref.read(librarySearchProvider.notifier).search(query);
-      }
-    } else if (resubmit && submitted.status != LibrarySearchStatus.idle) {
-      ref.read(librarySearchProvider.notifier).search(query);
+      _search(query);
+      return;
+    }
+    _scheduleSearch();
+  }
+
+  void _updateFilter(LibraryQuery query) {
+    if (query == ref.read(libraryQueryProvider) &&
+        query == ref.read(librarySearchProvider).query) {
+      return;
+    }
+    ref.read(libraryQueryProvider.notifier).update(query);
+    _search(query);
+  }
+
+  Future<void> _openFilters(List<LibraryApiInfo> apis) async {
+    _searchTimer?.cancel();
+    final result = await LibraryFiltersSheet.show(
+      context: context,
+      query: ref.read(libraryQueryProvider),
+      apis: apis,
+    );
+    if (!mounted) return;
+    if (result != null) {
+      _updateFilter(result);
+    } else if (ref.read(libraryQueryProvider) !=
+        ref.read(librarySearchProvider).query) {
+      _scheduleSearch();
     }
   }
 
@@ -94,31 +134,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   controller: _searchController,
                   hint: l10n.librarySearchHint,
                   clearLabel: l10n.clear,
-                  onChanged: (value) => _update(query.withText(value)),
+                  onChanged: _updateText,
                   onSubmitted: (_) => _submit(),
                 ),
               ),
               const AppGap.md(),
-              AppChipBar(
-                children: [
-                  for (final format in LibraryFormat.values)
-                    AppChip(
-                      label: format.label,
-                      selected: query.formats.contains(format),
-                      onPressed: () =>
-                          _update(query.toggleFormat(format), resubmit: true),
-                    ),
-                  for (final api in apis)
-                    AppChip(
-                      label: api.label,
-                      selected: query.apis.contains(api.id),
-                      onPressed: () =>
-                          _update(query.toggleApi(api.id), resubmit: true),
-                    ),
-                ],
+              LibraryFiltersButton(
+                query: query,
+                apis: apis,
+                onPressed: () => _openFilters(apis),
               ),
               const AppGap.lg(),
-              _LibraryResults(apis: apis),
+              _LibraryResults(apis: apis, editedQuery: query),
             ],
           ),
         ),
@@ -128,11 +155,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 }
 
 class _LibraryResults extends ConsumerWidget {
-  const _LibraryResults({required this.apis});
+  const _LibraryResults({required this.apis, required this.editedQuery});
 
   static const _skeletonRows = 6;
 
   final List<LibraryApiInfo> apis;
+  final LibraryQuery editedQuery;
 
   String _label(String apiId) => apis
       .firstWhere(
@@ -158,6 +186,14 @@ class _LibraryResults extends ConsumerWidget {
       onPressed: notifier.retry,
       child: Text(label),
     );
+
+    if (editedQuery != search.query) {
+      return Column(
+        children: [
+          for (var i = 0; i < _skeletonRows; i++) const _LibraryBookSkeleton(),
+        ],
+      );
+    }
 
     switch (search.status) {
       case LibrarySearchStatus.idle:
@@ -187,6 +223,17 @@ class _LibraryResults extends ConsumerWidget {
     }
 
     if (search.books.isEmpty && !search.hasMore) {
+      if (search.failedApis.isNotEmpty) {
+        return inset(
+          AppAlert(
+            title: Text(
+              l10n.libraryPartialError(
+                search.failedApis.map(_label).join(', '),
+              ),
+            ),
+          ),
+        );
+      }
       return AppEmptyState(
         icon: AppIcons.search,
         message: l10n.libraryNoResults,

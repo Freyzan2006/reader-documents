@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import '../primitives/motion.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../theme/graphics_mode.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 class AppFloatButton extends StatelessWidget {
@@ -56,7 +56,7 @@ class AppFloatButton extends StatelessWidget {
       excludeChildSemantics: true,
       builder: (context, state) => AppFocusRing(
         visible: state.focused,
-        borderRadius: AppRadii.lg,
+        borderRadius: context.tokens.radii.lg,
         child: AnimatedContainer(
           duration: tokens.motion.layoutChange,
           curve: AppMotion.curve,
@@ -70,18 +70,10 @@ class AppFloatButton extends StatelessWidget {
             color: state.pressed
                 ? Color.lerp(palette.ink, palette.ink3, 0.25)
                 : palette.ink,
-            borderRadius: AppRadii.lg,
+            borderRadius: context.tokens.radii.lg,
             boxShadow: tokens.elevation.fab,
           ),
-          // AnimatedSize with a zero duration finishes inside its own layout
-          // and asserts, so motionless modes skip it.
-          child: resize == Duration.zero
-              ? content
-              : AnimatedSize(
-                  duration: resize,
-                  curve: AppMotion.curve,
-                  child: content,
-                ),
+          child: AppResize(duration: resize, child: content),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/app_palette.dart';
+import '../tokens/app_radius.dart';
 import '../tokens/app_shadows.dart';
 import 'graphics_mode.dart';
 
@@ -9,6 +10,7 @@ final class AppTokens {
   const AppTokens({
     required this.palette,
     required this.graphics,
+    this.corners = AppCornerStyle.rounded,
     this.reduceMotion = false,
   });
 
@@ -19,7 +21,10 @@ final class AppTokens {
 
   final AppPalette palette;
   final GraphicsMode graphics;
+  final AppCornerStyle corners;
   final bool reduceMotion;
+
+  AppRadii get radii => AppRadii.of(corners);
 
   Brightness get brightness => palette.brightness;
 
@@ -34,6 +39,7 @@ final class AppTokens {
       AppTokens(
         palette: palette ?? this.palette,
         graphics: graphics ?? this.graphics,
+        corners: corners,
         reduceMotion: reduceMotion,
       );
 
@@ -42,10 +48,11 @@ final class AppTokens {
       other is AppTokens &&
       other.palette == palette &&
       other.graphics == graphics &&
+      other.corners == corners &&
       other.reduceMotion == reduceMotion;
 
   @override
-  int get hashCode => Object.hash(palette, graphics, reduceMotion);
+  int get hashCode => Object.hash(palette, graphics, corners, reduceMotion);
 }
 
 class AppThemeScope extends InheritedWidget {

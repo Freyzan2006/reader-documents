@@ -1,5 +1,6 @@
 import 'package:reader_documents/core/storage/flat_global_store.dart';
 import 'package:reader_documents/core/ui_kit/tokens/app_palette.dart';
+import 'package:reader_documents/core/ui_kit/tokens/app_radius.dart';
 import 'package:reader_documents/features/settings/data/app_language.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,7 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
   static const _documentsLayoutKey = 'settings.documentsLayout';
   static const _paletteKey = 'settings.palette';
   static const _documentPreviewsKey = 'settings.documentPreviews';
+  static const _cornersKey = 'settings.corners';
 
   @override
   Future<AppSettings> readFields(SharedPreferences prefs) async {
@@ -44,6 +46,11 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
       orElse: () => AppSettings.defaults.documentPreviews,
     );
 
+    final corners = AppCornerStyle.values.firstWhere(
+      (style) => style.name == prefs.getString(_cornersKey),
+      orElse: () => AppSettings.defaults.corners,
+    );
+
     return AppSettings(
       themeMode: themeMode,
       language: language,
@@ -52,6 +59,7 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
       documentsLayout: documentsLayout,
       palette: palette,
       documentPreviews: documentPreviews,
+      corners: corners,
     );
   }
 
@@ -80,5 +88,6 @@ class SettingsRepository extends FlatGlobalStore<AppSettings> {
     await prefs.setString(_documentsLayoutKey, settings.documentsLayout.name);
     await prefs.setString(_paletteKey, settings.palette.name);
     await prefs.setString(_documentPreviewsKey, settings.documentPreviews.name);
+    await prefs.setString(_cornersKey, settings.corners.name);
   }
 }

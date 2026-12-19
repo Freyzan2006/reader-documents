@@ -1,55 +1,22 @@
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/data/models/document_chapters.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../contract/document_viewer_controller.dart';
 
-abstract final class DocumentMinimapSheet {
-  /// Sized off the grid's row count rather than a fixed fraction, so a short
-  /// document doesn't open to mostly empty space below its thumbnails.
-  static double _initialSizeFor(int pageCount) {
-    final rows = (pageCount / DocumentMinimap._crossAxisCount).ceil();
-    return switch (rows) {
-      <= 1 => 0.35,
-      2 => 0.45,
-      3 => 0.55,
-      _ => 0.6,
-    };
-  }
-
-  static void show({
-    required BuildContext context,
-    required DocumentPageNavigation controller,
-    required String fileFormatLabel,
-  }) => AppRotatedSheet.show(
-    context: context,
-    initialSize: _initialSizeFor(controller.pageCount),
-    panelPadding: const EdgeInsets.only(top: AppSpacing.md),
-    builder: (context, scrollController, dismiss) => DocumentMinimap(
-      controller: controller,
-      scrollController: scrollController,
-      fileFormatLabel: fileFormatLabel,
-      onDismiss: dismiss,
-    ),
-  );
-}
-
 class DocumentMinimap extends StatefulWidget {
   const DocumentMinimap({
     required this.controller,
-    required this.fileFormatLabel,
+    required this.bookmarkPages,
     required this.onDismiss,
-    this.scrollController,
     super.key,
   });
 
-  static const _crossAxisCount = 3;
-  static const _gridCacheExtent = 100.0;
-
   final DocumentPageNavigation controller;
-  final ScrollController? scrollController;
-  final String fileFormatLabel;
+  final Set<int> bookmarkPages;
   final VoidCallback onDismiss;
 
   @override
@@ -57,144 +24,268 @@ class DocumentMinimap extends StatefulWidget {
 }
 
 class _DocumentMinimapState extends State<DocumentMinimap> {
-  late final _pageInputController = TextEditingController(
-    text: widget.controller.currentPage?.toString() ?? '',
+  final _scroll = ScrollController();
+  final _input = TextEditingController();
+  late final _sections = _PageSection.split(
+    DocumentChapters(widget.controller.outline),
+    widget.controller.pageCount,
   );
+  bool _revealed = false;
 
   @override
   void dispose() {
-    _pageInputController.dispose();
+    _scroll.dispose();
+    _input.dispose();
     super.dispose();
   }
 
-  void _jumpToPage(int? pageNumber, int totalPages) {
-    if (pageNumber == null || pageNumber < 1 || pageNumber > totalPages) return;
-    widget.controller.goToPage(pageNumber);
-    _pageInputController.clear();
+  void _open(int page) {
+    widget.controller.goToPage(page);
     widget.onDismiss();
   }
 
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: widget.controller,
-    builder: (context, _) {
-      final l10n = AppLocalizations.of(context)!;
-      final currentPage = widget.controller.currentPage ?? 1;
-      final totalPages = widget.controller.pageCount;
+  void _revealCurrent(_PageGridGeometry geometry, double viewport) {
+    if (_revealed) return;
+    _revealed = true;
+    final page = widget.controller.currentPage;
+    if (page == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final position = _scroll.position;
+      final offset =
+          geometry.offsetOf(page, _sections) -
+          (viewport - geometry.tileHeight) / 2;
+      position.jumpTo(offset.clamp(0.0, position.maxScrollExtent));
+    });
+  }
 
-      return Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.none,
-              AppSpacing.md,
-              AppSpacing.md,
-            ),
-            child: Row(
-              spacing: AppSpacing.sm,
-              children: [
-                AppBadge(
-                  variant: AppBadgeVariant.secondary,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Icon(
-                        AppIcons.fileText,
-                        size: 14,
-                        color: context.tokens.palette.ink,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final count = widget.controller.pageCount;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: AppNumberInput(
+            controller: _input,
+            hint: l10n.minimapJumpToPageHint,
+            min: 1,
+            max: count,
+            onSubmitted: (value) {
+              if (value != null && value >= 1 && value <= count) _open(value);
+            },
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final geometry = _PageGridGeometry(constraints.maxWidth);
+              _revealCurrent(geometry, constraints.maxHeight);
+              return ListenableBuilder(
+                listenable: widget.controller,
+                builder: (context, _) => CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    for (final section in _sections) ...[
+                      if (section.title case final title?)
+                        SliverToBoxAdapter(
+                          child: _SectionHeader(title: title, section: section),
+                        ),
+                      SliverPadding(
+                        padding: geometry.sectionPadding,
+                        sliver: SliverGrid(
+                          gridDelegate: geometry.delegate,
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final page = section.first + index;
+                            return _PageTile(
+                              controller: widget.controller,
+                              page: page,
+                              current: page == widget.controller.currentPage,
+                              bookmarked: widget.bookmarkPages.contains(page),
+                              onTap: () => _open(page),
+                            );
+                          }, childCount: section.length),
+                        ),
                       ),
-                      Text('$currentPage/$totalPages'),
                     ],
-                  ),
+                  ],
                 ),
-                AppBadge(
-                  variant: AppBadgeVariant.primary,
-                  child: Text(widget.fileFormatLabel),
-                ),
-                Expanded(
-                  child: AppNumberInput(
-                    controller: _pageInputController,
-                    hint: l10n.minimapJumpToPageHint,
-                    min: 1,
-                    max: totalPages,
-                    debounce: const Duration(milliseconds: 400),
-                    onChanged: (value) {
-                      if (value != null) widget.controller.goToPage(value);
-                    },
-                    onSubmitted: (value) => _jumpToPage(value, totalPages),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
-          Expanded(
-            child: GridView.builder(
-              controller: widget.scrollController,
-              scrollCacheExtent: const ScrollCacheExtent.pixels(
-                DocumentMinimap._gridCacheExtent,
-              ),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.none,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: DocumentMinimap._crossAxisCount,
-                mainAxisSpacing: AppSpacing.sm,
-                crossAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 0.7,
-              ),
-              itemCount: totalPages,
-              itemBuilder: (context, index) {
-                final pageNumber = index + 1;
-                return _DocumentMinimapTile(
-                  controller: widget.controller,
-                  pageNumber: pageNumber,
-                  isCurrent: pageNumber == currentPage,
-                  onTap: () {
-                    widget.controller.goToPage(pageNumber);
-                    widget.onDismiss();
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      );
-    },
-  );
+        ),
+      ],
+    );
+  }
 }
 
-class _DocumentMinimapTile extends StatelessWidget {
-  const _DocumentMinimapTile({
+class _PageSection {
+  const _PageSection({
+    required this.title,
+    required this.first,
+    required this.last,
+  });
+
+  final String? title;
+  final int first;
+  final int last;
+
+  int get length => last - first + 1;
+
+  static List<_PageSection> split(DocumentChapters chapters, int pageCount) {
+    if (pageCount < 1) return const [];
+    final starts = <int, String>{};
+    for (final chapter in chapters.topLevel) {
+      if (chapter.pageNumber >= 1 && chapter.pageNumber <= pageCount) {
+        starts.putIfAbsent(chapter.pageNumber, () => chapter.title);
+      }
+    }
+    if (starts.isEmpty) {
+      return [_PageSection(title: null, first: 1, last: pageCount)];
+    }
+    final pages = starts.keys.toList()..sort();
+    return [
+      if (pages.first > 1)
+        _PageSection(title: null, first: 1, last: pages.first - 1),
+      for (final (index, start) in pages.indexed)
+        _PageSection(
+          title: starts[start],
+          first: start,
+          last: index + 1 < pages.length ? pages[index + 1] - 1 : pageCount,
+        ),
+    ];
+  }
+}
+
+class _PageGridGeometry {
+  _PageGridGeometry(this.width)
+    : columns = math.max(3, (width / _targetTileWidth).floor());
+
+  static const _targetTileWidth = 150.0;
+  static const _aspectRatio = 0.7;
+  static const _spacing = AppSpacing.sm;
+  static const _inset = AppSpacing.md;
+  static const headerHeight = 40.0;
+
+  final double width;
+  final int columns;
+
+  double get tileHeight =>
+      (width - _inset * 2 - _spacing * (columns - 1)) / columns / _aspectRatio;
+
+  EdgeInsets get sectionPadding =>
+      const EdgeInsets.fromLTRB(_inset, 0, _inset, AppSpacing.md);
+
+  SliverGridDelegate get delegate => SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns,
+    mainAxisSpacing: _spacing,
+    crossAxisSpacing: _spacing,
+    childAspectRatio: _aspectRatio,
+  );
+
+  double _rowsExtent(int rows) =>
+      rows <= 0 ? 0 : rows * tileHeight + (rows - 1) * _spacing;
+
+  double offsetOf(int page, List<_PageSection> sections) {
+    var offset = 0.0;
+    for (final section in sections) {
+      if (section.title != null) offset += headerHeight;
+      if (page <= section.last) {
+        final row = (page - section.first) ~/ columns;
+        return offset + row * (tileHeight + _spacing);
+      }
+      offset +=
+          _rowsExtent((section.length / columns).ceil()) +
+          sectionPadding.bottom;
+    }
+    return offset;
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.section});
+
+  final String title;
+  final _PageSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.tokens.palette;
+    final range = section.length == 1
+        ? '${section.first}'
+        : '${section.first}–${section.last}';
+
+    return SizedBox(
+      height: _PageGridGeometry.headerHeight,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.label.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: palette.ink,
+                ),
+              ),
+            ),
+            Text(
+              range,
+              style: AppTextStyles.meta.copyWith(color: palette.ink3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PageTile extends StatelessWidget {
+  const _PageTile({
     required this.controller,
-    required this.pageNumber,
-    required this.isCurrent,
+    required this.page,
+    required this.current,
+    required this.bookmarked,
     required this.onTap,
   });
 
+  static const _bookmarkSize = 16.0;
+
   final DocumentPageNavigation controller;
-  final int pageNumber;
-  final bool isCurrent;
+  final int page;
+  final bool current;
+  final bool bookmarked;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final radius = AppRadii.md;
+    final palette = context.tokens.palette;
+    final radius = context.tokens.radii.md;
 
     return AppTappable(
       onPressed: onTap,
+      selected: current,
+      semanticsLabel: '$page',
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
-            color: isCurrent
-                ? context.tokens.palette.ink
-                : AppBorders.color(context),
-            width: isCurrent ? AppBorderWidth.thick : AppBorderWidth.thin,
+            color: current ? palette.ink : AppBorders.color(context),
+            width: current ? AppBorderWidth.thick : AppBorderWidth.thin,
           ),
         ),
         child: ClipRRect(
@@ -204,16 +295,28 @@ class _DocumentMinimapTile extends StatelessWidget {
               Positioned.fill(
                 child: controller.buildPageThumbnail(
                   context,
-                  pageNumber,
-                  isCurrent: isCurrent,
+                  page,
+                  isCurrent: current,
                 ),
               ),
+              if (bookmarked)
+                Positioned(
+                  top: 0,
+                  right: AppSpacing.sm,
+                  child: Icon(
+                    AppIcons.bookmark,
+                    size: _bookmarkSize,
+                    color: palette.ink,
+                  ),
+                ),
               Positioned(
                 right: AppSpacing.xs,
                 bottom: AppSpacing.xs,
                 child: AppBadge(
-                  variant: AppBadgeVariant.secondary,
-                  child: Text('$pageNumber'),
+                  variant: current
+                      ? AppBadgeVariant.primary
+                      : AppBadgeVariant.secondary,
+                  child: Text('$page'),
                 ),
               ),
             ],

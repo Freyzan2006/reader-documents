@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_origin.dart';
+import 'package:reader_documents/features/documents/data/models/document_removal.dart';
 
 import '../providers/documents_providers.dart';
 import 'document_titles_notifier.dart';
@@ -22,26 +24,46 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
     if (ref.mounted && revision == _refreshRevision) state = result;
   }
 
-  /// See [DocumentsRepository.import].
   Future<DocumentFile> import(
     String sourcePath, {
+    required DocumentOrigin origin,
     bool consumeSource = false,
   }) async {
-    final file = await ref
-        .read(documentsRepositoryProvider)
-        .import(sourcePath, consumeSource: consumeSource);
+    final origins = ref.read(documentOriginsRepositoryProvider);
+    final device = ref.read(deviceDocumentsProvider);
+    final DocumentFile file;
+    try {
+      file = await ref
+          .read(documentsRepositoryProvider)
+          .import(sourcePath, consumeSource: consumeSource);
+    } catch (_) {
+      final uri = origin.originalUri;
+      if (uri != null) await device.forgetOriginal(uri);
+      rethrow;
+    }
+    final change = await origins.record(file.path, origin);
+    for (final uri in change.releasedUris) {
+      await device.forgetOriginal(uri);
+    }
     await refresh();
     return file;
   }
 
-  Future<void> delete(String path) => deleteMany([path]);
-
-  /// Deletes the files and everything kept about them, so a later document
-  /// of the same name starts clean.
-  Future<void> deleteMany(Iterable<String> paths) async {
+  Future<DocumentRemovalResult> remove(DocumentRemoval removal) async {
     final repo = ref.read(documentsRepositoryProvider);
+    final origins = ref.read(documentOriginsRepositoryProvider);
+    final device = ref.read(deviceDocumentsProvider);
     final stores = ref.read(documentDataStoresProvider);
-    for (final path in paths) {
+    var keptOriginals = 0;
+    for (final path in removal.paths) {
+      final originalUri = (await origins.originOf(path)).originalUri;
+      if (originalUri != null) {
+        if (!removal.deleteOriginals) {
+          await device.forgetOriginal(originalUri);
+        } else if (!await device.deleteOriginal(originalUri)) {
+          keptOriginals++;
+        }
+      }
       await repo.delete(path);
       for (final store in stores) {
         await store.clear(path);
@@ -57,6 +79,7 @@ class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
       ..invalidate(recentlyOpenedProvider)
       ..invalidate(documentTitlesProvider);
     await refresh();
+    return DocumentRemovalResult(keptOriginals: keptOriginals);
   }
 }
 

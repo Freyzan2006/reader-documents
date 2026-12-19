@@ -3,27 +3,22 @@ import 'package:flutter/widgets.dart';
 import '../controls/icon_button.dart';
 import '../data_display/text.dart';
 import '../layout/scaffold.dart';
-import '../overlay/tooltip.dart';
-import '../primitives/bar_surface.dart';
-import '../primitives/tappable.dart';
+import '../primitives/capsule_surface.dart';
+import '../theme/graphics_mode.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
-import '../tokens/app_typography.dart';
+import 'title_island.dart';
 
 class AppHeader extends StatelessWidget {
   const AppHeader({
     required this.title,
-    this.titleTooltip,
+    this.subtitle,
     this.collapsible = false,
     this.onMenuTap,
     this.onBackTap,
     this.backLabel,
     this.menuLabel,
-    this.actionLabel,
-    this.actionIcon,
-    this.onActionTap,
     this.actions = const [],
     super.key,
   });
@@ -34,94 +29,110 @@ class AppHeader extends StatelessWidget {
       MediaQuery.paddingOf(context).top + height;
 
   final String title;
-  final String? titleTooltip;
+  final String? subtitle;
   final bool collapsible;
   final VoidCallback? onMenuTap;
   final VoidCallback? onBackTap;
   final String? backLabel;
   final String? menuLabel;
-  final String? actionLabel;
-  final IconData? actionIcon;
-  final VoidCallback? onActionTap;
   final List<Widget> actions;
+
+  List<Widget> get _leading => [
+    if (onBackTap case final onBackTap?)
+      AppIconButton(
+        icon: AppIcons.arrowLeft,
+        onPressed: onBackTap,
+        semanticsLabel: backLabel,
+      ),
+    if (onMenuTap case final onMenuTap?)
+      AppIconButton(
+        icon: AppIcons.menu,
+        onPressed: onMenuTap,
+        semanticsLabel: menuLabel,
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scrolled = AppScrollScope.of(context);
-    final showTitle = !collapsible || scrolled;
-    final onBackTap = this.onBackTap;
-    final onMenuTap = this.onMenuTap;
-    final onActionTap = this.onActionTap;
-    final actionIcon = this.actionIcon;
-    final actionLabel = this.actionLabel;
-
-    final titleText = AnimatedOpacity(
-      opacity: showTitle ? 1 : 0,
-      duration: tokens.motion.quick,
-      child: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.title.copyWith(color: tokens.palette.ink),
-      ),
-    );
-
-    return AppBarSurface(
-      solid: tokens.palette.paper,
-      divider: AppBarEdge.bottom,
-      showDivider: scrolled,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Row(
-              spacing: AppSpacing.xs,
-              children: [
-                if (onBackTap != null)
-                  AppIconButton(
-                    icon: AppIcons.arrowLeft,
-                    onPressed: onBackTap,
-                    semanticsLabel: backLabel,
-                  ),
-                if (onMenuTap != null)
-                  AppIconButton(
-                    icon: AppIcons.menu,
-                    onPressed: onMenuTap,
-                    semanticsLabel: menuLabel,
-                  ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: onBackTap == null && onMenuTap == null
-                          ? AppSpacing.sm
-                          : 0,
+    final leading = _leading;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Positioned.fill(
+          bottom: -_HeaderFade.extent,
+          child: _HeaderFade(),
+        ),
+        SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: height,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  if (leading.isNotEmpty) AppCapsuleGroup(children: leading),
+                  Expanded(
+                    child: _RevealedTitle(
+                      visible: !collapsible || AppScrollScope.of(context),
+                      child: AppTitleIsland(title: title, subtitle: subtitle),
                     ),
-                    child: titleTooltip == null
-                        ? titleText
-                        : Align(
-                            alignment: Alignment.centerLeft,
-                            child: AppTooltip(
-                              message: titleTooltip,
-                              child: titleText,
-                            ),
-                          ),
                   ),
-                ),
-                ...actions,
-                if (actionIcon != null && onActionTap != null)
-                  AppIconButton(
-                    icon: actionIcon,
-                    onPressed: onActionTap,
-                    semanticsLabel: actionLabel,
-                  )
-                else if (actionLabel != null && onActionTap != null)
-                  _PillButton(label: actionLabel, onPressed: onActionTap),
-              ],
+                  if (actions.isNotEmpty) AppCapsuleGroup(children: actions),
+                ],
+              ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeaderFade extends StatelessWidget {
+  const _HeaderFade();
+
+  static const extent = AppSpacing.lg;
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = context.tokens.palette.paper;
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [paper, paper, paper.withValues(alpha: 0)],
+            stops: const [0, 0.55, 1],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RevealedTitle extends StatelessWidget {
+  const _RevealedTitle({required this.visible, required this.child});
+
+  static const _hiddenOffset = Offset(0, -0.2);
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = context.tokens.motion.quick;
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : _hiddenOffset,
+        duration: duration,
+        curve: AppMotion.curve,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: duration,
+          child: child,
         ),
       ),
     );
@@ -154,38 +165,6 @@ class AppLargeTitle extends StatelessWidget {
           ),
           if (summary != null) AppText(summary, variant: AppTextVariant.meta),
         ],
-      ),
-    );
-  }
-}
-
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.tokens.palette;
-    return AppTappable(
-      onPressed: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: palette.ink,
-          borderRadius: AppRadii.pill,
-        ),
-        child: Text(
-          label,
-          style: AppTextStyles.label.copyWith(
-            color: palette.onInk,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }

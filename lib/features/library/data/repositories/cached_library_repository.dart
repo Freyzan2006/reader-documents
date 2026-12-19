@@ -99,6 +99,7 @@ class CachedLibraryRepository implements LibraryRepository, MemoryCache {
         (values.toList()..sort()).join(',');
     return [
       query.text.trim().toLowerCase(),
+      query.field.name,
       sorted(query.formats.map((format) => format.name)),
       sorted(query.apis),
       '$page',

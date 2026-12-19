@@ -46,10 +46,13 @@ class InternetArchiveLibraryApi implements LibraryApi {
   @override
   Future<LibraryApiPage> search(
     String text, {
+    LibrarySearchField field = LibrarySearchField.all,
     required Set<LibraryFormat> formats,
     required int page,
   }) async {
-    final json = await _network.getJson(searchUrl(text, formats, page));
+    final json = await _network.getJson(
+      searchUrl(text, formats, page, field: field),
+    );
     final response = _map(_map(json)['response']);
     final total = _int(response['numFound']) ?? 0;
     final docs = response['docs'];
@@ -66,7 +69,18 @@ class InternetArchiveLibraryApi implements LibraryApi {
     );
   }
 
-  static Uri searchUrl(String text, Set<LibraryFormat> formats, int page) {
+  static Uri searchUrl(
+    String text,
+    Set<LibraryFormat> formats,
+    int page, {
+    LibrarySearchField field = LibrarySearchField.all,
+  }) {
+    String inField(String name) => text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map((word) => '$name:"${escapeQuery(word)}"')
+        .join(' AND ');
+
     final formatClause = [
       for (final format in LibraryFormat.values)
         if (formats.contains(format))
@@ -79,7 +93,11 @@ class InternetArchiveLibraryApi implements LibraryApi {
 
     return Uri.https(_host, '/advancedsearch.php', {
       'q':
-          '(${escapeQuery(text)}) AND mediatype:texts '
+          '(${switch (field) {
+            LibrarySearchField.all => escapeQuery(text),
+            LibrarySearchField.author => inField('creator'),
+            LibrarySearchField.title => inField('title'),
+          }}) AND mediatype:texts '
           'AND NOT access-restricted-item:true AND ($formatClause)',
       'fl[]': const [
         'identifier',

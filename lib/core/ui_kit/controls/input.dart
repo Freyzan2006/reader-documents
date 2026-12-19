@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import 'editable_text.dart';
@@ -112,7 +111,7 @@ class _AppInputState extends State<AppInput> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
         color: widget.enabled ? palette.sheet : palette.shade,
-        borderRadius: AppRadii.sm,
+        borderRadius: context.tokens.radii.sm,
         border: Border.all(
           color: borderColor,
           width: focused || error != null ? 2 : 1,

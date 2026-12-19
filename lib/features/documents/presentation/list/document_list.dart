@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_removal.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
 import 'document_list_empty_state.dart';
@@ -24,8 +25,8 @@ class DocumentList extends StatelessWidget {
   final AsyncValue<List<DocumentFile>> documents;
   final String emptyMessage;
   final ValueChanged<DocumentFile> onOpen;
-  final Future<bool> Function(DocumentFile file) confirmDelete;
-  final ValueChanged<DocumentFile> onDelete;
+  final Future<DocumentRemoval?> Function(DocumentFile file) confirmDelete;
+  final ValueChanged<DocumentRemoval> onDelete;
   final int skeletonCount;
   final DocumentsLayout layout;
   final Widget? empty;

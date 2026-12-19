@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../controls/icon_button.dart';
@@ -34,6 +36,7 @@ abstract final class AppSidePanel {
     bool barrierDismissible = true,
     AppBarrierVariant? barrierVariant,
     String? dismissLabel,
+    VoidCallback? onClosed,
   }) {
     final navigator = Navigator.of(context);
     late final _SidePanelRoute route;
@@ -59,6 +62,9 @@ abstract final class AppSidePanel {
       builder: (context) => builder(context, controller),
     );
     navigator.push(route);
+    if (onClosed != null) {
+      unawaited(route.completed.then((_) => onClosed()));
+    }
     return controller;
   }
 }

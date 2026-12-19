@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 
+import '../common/page_mark_colors.dart';
 import '../common/page_text_selection.dart';
 import '../contract/document_text_selection.dart';
 import 'djvu_document_viewer_controller.dart';
@@ -37,8 +38,9 @@ class DjvuSelectionOverlay extends StatefulWidget {
 }
 
 class _DjvuSelectionOverlayState extends State<DjvuSelectionOverlay> {
-  static const _handleSize = 20.0;
+  static const _handleSize = AppSelectionHandle.dotSize;
   static const _handleHitSize = 44.0;
+  static const _handleSlack = 16.0;
 
   SelectionEdge? _dragging;
 
@@ -90,12 +92,13 @@ class _DjvuSelectionOverlayState extends State<DjvuSelectionOverlay> {
 
   /// A handle hanging below the [line] corner [anchor] it marks.
   Widget _handle(SelectionEdge edge, Offset anchor, Rect line) {
-    final palette = context.tokens.palette;
+    final start = edge == SelectionEdge.start;
+    final height = AppSelectionHandle.heightFor(line.height) + _handleSlack;
     return Positioned(
       left: anchor.dx - _handleHitSize / 2,
-      top: anchor.dy,
+      top: start ? line.bottom - height : line.top,
       width: _handleHitSize,
-      height: _handleHitSize,
+      height: height,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onPanStart: (details) {
@@ -117,15 +120,13 @@ class _DjvuSelectionOverlayState extends State<DjvuSelectionOverlay> {
         onPanEnd: (_) => _endDrag(),
         onPanCancel: _endDrag,
         child: Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            width: _handleSize,
-            height: _handleSize,
-            decoration: BoxDecoration(
-              color: palette.ink,
-              shape: BoxShape.circle,
-              border: Border.all(color: palette.sheet, width: 2),
-            ),
+          alignment: start ? Alignment.bottomCenter : Alignment.topCenter,
+          child: AppSelectionHandle(
+            kind: start
+                ? AppSelectionHandleKind.start
+                : AppSelectionHandleKind.end,
+            lineHeight: line.height,
+            color: PageMarkColors.handle,
           ),
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/library/data/api/internet_archive/internet_archive_library_api.dart';
 import 'package:reader_documents/features/library/data/models/library_book.dart';
 import 'package:reader_documents/features/library/data/models/library_format.dart';
+import 'package:reader_documents/features/library/data/models/library_query.dart';
 
 import 'library_fakes.dart';
 
@@ -16,6 +17,30 @@ Map<String, Object?> _searchResponse(
 
 void main() {
   group('search', () {
+    test('limits author and title searches to their metadata fields', () {
+      final author = InternetArchiveLibraryApi.searchUrl(
+        'Антон Чехов',
+        {LibraryFormat.pdf},
+        0,
+        field: LibrarySearchField.author,
+      );
+      final title = InternetArchiveLibraryApi.searchUrl(
+        'Война и мир',
+        {LibraryFormat.pdf},
+        0,
+        field: LibrarySearchField.title,
+      );
+
+      expect(
+        author.queryParameters['q'],
+        contains('creator:"Антон" AND creator:"Чехов"'),
+      );
+      expect(
+        title.queryParameters['q'],
+        contains('title:"Война" AND title:"и" AND title:"мир"'),
+      );
+    });
+
     test(
       'sends an escaped query restricted to free texts and formats',
       () async {

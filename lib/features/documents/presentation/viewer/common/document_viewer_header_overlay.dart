@@ -7,6 +7,8 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
   const DocumentViewerHeaderOverlay({
     required this.visible,
     required this.child,
+    this.onInteractionStart,
+    this.onInteractionEnd,
     this.topSafeArea = true,
     this.edge = DocumentViewerBarEdge.top,
     super.key,
@@ -14,6 +16,8 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
 
   final bool visible;
   final Widget child;
+  final VoidCallback? onInteractionStart;
+  final VoidCallback? onInteractionEnd;
   final bool topSafeArea;
   final DocumentViewerBarEdge edge;
 
@@ -25,22 +29,24 @@ class DocumentViewerHeaderOverlay extends StatelessWidget {
       bottom: top ? null : 0,
       left: 0,
       right: 0,
-      child: AppFade(
-        visible: visible,
-        child: AppBarSurface(
-          divider: top ? AppBarEdge.bottom : AppBarEdge.top,
+      child: Listener(
+        onPointerDown: (_) => onInteractionStart?.call(),
+        onPointerUp: (_) => onInteractionEnd?.call(),
+        onPointerCancel: (_) => onInteractionEnd?.call(),
+        child: AppFade(
+          visible: visible,
           child: SafeArea(
             top: top && topSafeArea,
             bottom: !top && topSafeArea,
             child: top
-                ? SizedBox(
-                    height: AppHeader.height,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                      ),
-                      child: child,
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.sm,
+                      AppSpacing.sm,
+                      0,
                     ),
+                    child: SizedBox(height: AppHeader.height, child: child),
                   )
                 : child,
           ),

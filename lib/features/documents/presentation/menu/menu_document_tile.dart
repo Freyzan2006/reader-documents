@@ -36,7 +36,7 @@ class MenuDocumentTile extends ConsumerWidget {
         ),
         decoration: BoxDecoration(
           color: highlighted ? palette.shade : null,
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
         ),
         child: Row(
           spacing: AppSpacing.md,

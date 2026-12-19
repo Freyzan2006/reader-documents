@@ -41,16 +41,19 @@ void main() {
   });
 
   test(
-    'different filters, pages or skipped APIs are different entries',
+    'different fields, filters, pages or skipped APIs are different entries',
     () async {
       await cached.search(const LibraryQuery(text: 'x'));
       await cached.search(
         const LibraryQuery(text: 'x', formats: {LibraryFormat.djvu}),
       );
+      await cached.search(
+        const LibraryQuery(text: 'x', field: LibrarySearchField.author),
+      );
       await cached.search(const LibraryQuery(text: 'x'), page: 1);
       await cached.search(const LibraryQuery(text: 'x'), page: 1, skip: {'a'});
 
-      expect(inner.searches, hasLength(4));
+      expect(inner.searches, hasLength(5));
     },
   );
 

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -43,7 +42,7 @@ class AppChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected ? palette.ink : palette.sheet,
-          borderRadius: AppRadii.pill,
+          borderRadius: context.tokens.radii.pill,
           border: Border.all(color: selected ? palette.ink : palette.rule),
         ),
         child: Row(
