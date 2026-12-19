@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
 import '../tokens/app_palette.dart';
-import '../tokens/app_radius.dart';
 
 enum AppLayoutPreviewKind { rows, grid }
 
@@ -15,11 +14,11 @@ class AppLayoutPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.tokens.palette;
     return ClipRRect(
-      borderRadius: AppRadii.sm,
+      borderRadius: context.tokens.radii.sm,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
           border: Border.all(color: palette.rule),
         ),
         child: switch (kinds) {

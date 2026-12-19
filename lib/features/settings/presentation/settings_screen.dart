@@ -2,12 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
-import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/actions/continue_reading_tile_hint.dart';
+import 'package:reader_documents/features/documents/presentation/actions/library_export.dart';
+import 'package:reader_documents/features/monitoring/presentation/monitoring_screen.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
-import '../application/cache_commands.dart';
-import '../application/storage_commands.dart';
 import '../application/hint_commands.dart';
 import '../application/history_commands.dart';
 import '../application/settings_providers.dart';
@@ -148,72 +147,40 @@ class _SettingsGroups extends ConsumerWidget {
           label: l10n.accessibilitySectionTitle,
           children: [
             AppListRow(
-              title: l10n.exportAllTitle,
-              subtitle: [
-                l10n.exportAllHint,
-                ?ref
-                    .watch(documentStatsProvider)
-                    .whenData(
-                      (stats) => stats.count == 0
-                          ? null
-                          : '${l10n.menuDocumentsCount(stats.count)}, '
-                                '${DocumentFile.formatBytes(stats.totalBytes)}',
-                    )
-                    .value,
-              ].join(' · '),
-              leading: AppIcons.hardDrive,
-              onTap: () => StorageCommands.exportAll(context, ref),
-              trailing: AppRowAction(
-                label: l10n.exportAllAction,
-                onPressed: () => StorageCommands.exportAll(context, ref),
+              title: l10n.monitoringTitle,
+              subtitle: l10n.monitoringSubtitle,
+              leading: AppIcons.chartPie,
+              chevron: true,
+              onTap: () => Navigator.of(context).push(
+                AppPageRoute<void>(builder: (_) => const MonitoringScreen()),
               ),
             ),
             AppListRow(
-              title: l10n.clearCacheTitle,
-              subtitle: [
-                l10n.clearCacheHint,
-                ?ref
-                    .watch(cacheSizeProvider)
-                    .whenData(DocumentFile.formatBytes)
-                    .value,
-              ].join(' · '),
-              leading: AppIcons.trash2,
-              onTap: () => CacheCommands.clear(context, ref),
-              trailing: AppRowAction(
-                label: l10n.clearCacheAction,
-                onPressed: () => CacheCommands.clear(context, ref),
-              ),
+              title: l10n.exportAllTitle,
+              action: true,
+              subtitle: l10n.exportAllHint,
+              leading: AppIcons.hardDrive,
+              onTap: () => LibraryExport.exportAll(context, ref),
             ),
             AppListRow(
               title: l10n.resetHintsTitle,
+              action: true,
               subtitle: l10n.resetHintsHint,
               leading: AppIcons.rotateCw,
               onTap: () => HintCommands.resetAll(context, ref),
-              trailing: AppRowAction(
-                label: l10n.resetHintsAction,
-                onPressed: () => HintCommands.resetAll(context, ref),
-              ),
             ),
             AppListRow(
               title: l10n.clearDocumentHistoryTitle,
-              subtitle: [
-                l10n.clearDocumentHistoryHint,
-                ?ref
-                    .watch(recentlyOpenedProvider)
-                    .whenData(
-                      (opened) => opened.isEmpty
-                          ? null
-                          : l10n.menuDocumentsCount(opened.length),
-                    )
-                    .value,
-              ].where((part) => part.isNotEmpty).join(' · '),
+              action: true,
+              subtitle: l10n.clearDocumentHistoryHint,
               leading: AppIcons.history,
+              value: ref
+                  .watch(recentlyOpenedProvider)
+                  .whenData(
+                    (opened) => opened.isEmpty ? null : '${opened.length}',
+                  )
+                  .value,
               onTap: () => HistoryCommands.clearDocumentHistory(context, ref),
-              trailing: AppRowAction(
-                label: l10n.clearDocumentHistoryAction,
-                onPressed: () =>
-                    HistoryCommands.clearDocumentHistory(context, ref),
-              ),
             ),
           ],
         ),

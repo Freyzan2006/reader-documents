@@ -13,6 +13,10 @@ import 'package:reader_documents/features/documents/data/conversion/docx_creator
 import 'package:reader_documents/features/documents/data/conversion/document_conversion_failure.dart';
 import 'package:reader_documents/features/documents/data/conversion/file_converted_pdf_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_origin.dart';
+import 'package:reader_documents/features/documents/data/models/document_removal.dart';
+import 'package:reader_documents/features/documents/data/device/device_documents.dart';
+import 'package:reader_documents/features/documents/data/repositories/document_origins_repository.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/utf8_document_text.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
@@ -397,6 +401,7 @@ void main() {
     await container.read(documentsProvider.future);
     final file = await documents.import(
       (await write(p.join(root.path, 'in', 'Book.pdf'), 'x')).path,
+      origin: const DocumentOrigin.device(originalUri: 'content://book'),
     );
     await const HighlightsRepository().save(file.path, const []);
     await container.read(favoritesProvider.notifier).toggle(file.path);
@@ -404,7 +409,7 @@ void main() {
         .read(tagsProvider.notifier)
         .addTag(file.path, 'math', TagColor.values.first);
 
-    await documents.delete(file.path);
+    await documents.remove(DocumentRemoval([file.path]));
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getKeys().where((key) => key.contains('Book.pdf')), isEmpty);
@@ -412,4 +417,116 @@ void main() {
     expect(await container.read(tagsProvider.future), isEmpty);
     expect(File(file.path).existsSync(), isFalse);
   });
+
+  group('removing documents', () {
+    late _FakeDeviceDocuments device;
+    late ProviderContainer container;
+    late DocumentsNotifier documents;
+
+    setUp(() async {
+      await prepareDocumentKeys();
+      device = _FakeDeviceDocuments();
+      container = ProviderContainer(
+        overrides: [deviceDocumentsProvider.overrideWithValue(device)],
+      );
+      documents = container.read(documentsProvider.notifier);
+      await container.read(documentsProvider.future);
+    });
+
+    tearDown(() => container.dispose());
+
+    Future<DocumentFile> importBook(String name, DocumentOrigin origin) async =>
+        documents.import(
+          (await write(p.join(root.path, 'in', name), name)).path,
+          origin: origin,
+        );
+
+    test('keeps the original unless asked and lets go of its grant', () async {
+      final file = await importBook(
+        'a.pdf',
+        const DocumentOrigin.device(originalUri: 'content://a'),
+      );
+
+      final result = await documents.remove(DocumentRemoval([file.path]));
+
+      expect(result.failedToDeleteOriginals, isFalse);
+      expect(device.deleted, isEmpty);
+      expect(device.forgotten, ['content://a']);
+      expect(File(file.path).existsSync(), isFalse);
+    });
+
+    test(
+      'deletes originals when asked and counts the ones it could not',
+      () async {
+        final deletable = await importBook(
+          'a.pdf',
+          const DocumentOrigin.device(originalUri: 'content://a'),
+        );
+        final stuck = await importBook(
+          'b.pdf',
+          const DocumentOrigin.device(originalUri: 'content://b'),
+        );
+        final downloaded = await importBook(
+          'c.pdf',
+          const DocumentOrigin.app(),
+        );
+        device.refusing.add('content://b');
+
+        final result = await documents.remove(
+          DocumentRemoval([
+            deletable.path,
+            stuck.path,
+            downloaded.path,
+          ], deleteOriginals: true),
+        );
+
+        expect(device.deleted, ['content://a']);
+        expect(result.keptOriginals, 1);
+        expect(await container.read(documentsProvider.future), isEmpty);
+      },
+    );
+
+    test(
+      'a re-import without a deletable original keeps the earlier one',
+      () async {
+        final file = await importBook(
+          'a.pdf',
+          const DocumentOrigin.device(originalUri: 'content://a'),
+        );
+        await documents.import(
+          (await write(p.join(root.path, 'shared', 'a.pdf'), 'a.pdf')).path,
+          origin: const DocumentOrigin.device(),
+        );
+        await documents.import(
+          (await write(p.join(root.path, 'again', 'a.pdf'), 'a.pdf')).path,
+          origin: const DocumentOrigin.device(originalUri: 'content://a2'),
+        );
+
+        expect(
+          await const DocumentOriginsRepository().originOf(file.path),
+          const DocumentOrigin.device(originalUri: 'content://a2'),
+        );
+        expect(device.forgotten, ['content://a']);
+      },
+    );
+  });
+}
+
+class _FakeDeviceDocuments implements DeviceDocuments {
+  final List<String> deleted = [];
+  final List<String> forgotten = [];
+  final Set<String> refusing = {};
+
+  @override
+  Future<PickedDocument?> pick({bool showAllFiles = false}) async => null;
+
+  @override
+  Future<bool> deleteOriginal(String uri) async {
+    if (refusing.contains(uri)) return false;
+    deleted.add(uri);
+    return true;
+  }
+
+  @override
+  Future<void> forgetOriginal(String uri) async => forgotten.add(uri);
 }

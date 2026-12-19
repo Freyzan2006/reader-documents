@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 import '../controls/icon_button.dart';
+import '../feedback/skeleton.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -109,10 +109,13 @@ class AppListGroup extends StatelessWidget {
         ? DecoratedBox(
             decoration: BoxDecoration(
               color: palette.sheet,
-              borderRadius: AppRadii.md,
+              borderRadius: context.tokens.radii.md,
               border: Border.all(color: palette.rule),
             ),
-            child: ClipRRect(borderRadius: AppRadii.md, child: rows),
+            child: ClipRRect(
+              borderRadius: context.tokens.radii.md,
+              child: rows,
+            ),
           )
         : rows;
 
@@ -149,8 +152,11 @@ class AppListRow extends StatelessWidget {
     this.onTap,
     this.chevron = false,
     this.destructive = false,
+    this.action = false,
     this.highlighted = false,
     this.match,
+    this.skeleton = false,
+    this.subtitleMaxLines = 2,
     super.key,
   });
 
@@ -165,20 +171,24 @@ class AppListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool chevron;
   final bool destructive;
+  final bool action;
   final bool highlighted;
   final String? match;
+  final bool skeleton;
+  final int? subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final palette = tokens.palette;
     final ink = destructive ? palette.danger : palette.ink;
+    final trailing = this.trailing;
     final subtitle = this.subtitle;
     final value = this.value;
     final leading = this.leading;
 
     return AppTappable.builder(
-      onPressed: onTap,
+      onPressed: skeleton ? null : onTap,
       builder: (context, state) => AnimatedContainer(
         duration: tokens.motion.quick,
         constraints: const BoxConstraints(minHeight: _minHeight),
@@ -201,7 +211,7 @@ class AppListRow extends StatelessWidget {
                 Icon(
                   leading,
                   size: 20,
-                  color: destructive ? ink : palette.ink2,
+                  color: destructive || action ? ink : palette.ink2,
                 ),
               Expanded(
                 child: Column(
@@ -211,24 +221,42 @@ class AppListRow extends StatelessWidget {
                     _HighlightedTitle(
                       title: title,
                       match: match,
-                      style: AppTextStyles.body.copyWith(color: ink),
+                      style: AppTextStyles.body.copyWith(
+                        color: ink,
+                        fontWeight: action ? FontWeight.w600 : null,
+                      ),
                     ),
                     if (subtitle != null)
-                      Text(
-                        subtitle,
-                        style: AppTextStyles.caption.copyWith(
-                          color: palette.ink3,
+                      if (skeleton)
+                        AppSkeletonParagraph(
+                          subtitle,
+                          style: AppTextStyles.caption,
+                          maxLines: subtitleMaxLines,
+                        )
+                      else
+                        Text(
+                          subtitle,
+                          maxLines: subtitleMaxLines,
+                          overflow: subtitleMaxLines == null
+                              ? null
+                              : TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(
+                            color: palette.ink3,
+                          ),
                         ),
-                      ),
                   ],
                 ),
               ),
               if (value != null)
-                Text(
-                  value,
-                  style: AppTextStyles.meta.copyWith(color: palette.ink3),
+                AppSkeletonMask.text(
+                  enabled: skeleton,
+                  child: Text(
+                    value,
+                    style: AppTextStyles.meta.copyWith(color: palette.ink3),
+                  ),
                 ),
-              ?trailing,
+              if (trailing != null)
+                AppSkeletonMask(enabled: skeleton, child: trailing),
               if (chevron) const Icon(AppIcons.chevronRight, size: 18),
             ],
           ),

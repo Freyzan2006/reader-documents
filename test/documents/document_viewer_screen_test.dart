@@ -176,7 +176,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select All'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(DocumentContextMenuButton, 'Copy'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is DocumentContextMenuButton &&
+            widget.semanticsLabel == 'Copy',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(copied, contains('Markdown heading'));
     expect(copied, contains('Paragraph 100'));
@@ -359,6 +365,62 @@ void main() {
     await tester.drag(scrollable, const Offset(-120, 0));
     await tester.pumpAndSettle();
     expect(position.pixels, greaterThan(0));
+  });
+
+  testWidgets('viewer bars stay visible while menu or slider is in use', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final dir = Directory.systemTemp.createTempSync('viewer_chrome_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final source = File('${dir.path}/long.txt')
+      ..writeAsStringSync(
+        List.generate(120, (index) => 'Line $index').join('\n'),
+      );
+    final file = DocumentFile(
+      path: source.path,
+      name: 'long.txt',
+      type: DocumentType.plainText,
+      sizeBytes: source.lengthSync(),
+      modifiedAt: DateTime(2026),
+    );
+    await tester.runAsync(() async {
+      await pumpTestApp(
+        tester,
+        DocumentViewerScreen(file: file),
+        wrapApp: (app) => ProviderScope(child: app),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester
+          .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+          .future;
+    });
+    await tester.pumpAndSettle();
+
+    void expectBarsVisible(bool visible) => expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(
+            find.byType(DocumentViewerHeaderOverlay),
+          )
+          .map((bar) => bar.visible),
+      [visible, visible],
+    );
+
+    await tester.tap(find.byIcon(AppIcons.ellipsisVertical));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 7));
+    expectBarsVisible(true);
+    await tester.tap(find.byIcon(AppIcons.ellipsisVertical));
+    await tester.pump();
+
+    final slider = tester.getRect(find.byType(AppSlider));
+    final gesture = await tester.startGesture(slider.center);
+    await tester.pump(const Duration(seconds: 7));
+    expectBarsVisible(true);
+    await gesture.up();
+    await tester.pump(const Duration(seconds: 7));
+    expectBarsVisible(false);
   });
 
   testWidgets('TXT opens as selectable text and wraps long lines', (

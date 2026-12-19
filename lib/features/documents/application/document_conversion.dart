@@ -8,6 +8,7 @@ import '../data/conversion/docx_creator/pdf_docx_converter.dart';
 import '../data/repositories/documents_repository.dart';
 
 import '../data/models/document_file.dart';
+import '../data/models/document_origin.dart';
 import 'documents_providers.dart';
 
 enum DocumentConversion {
@@ -47,6 +48,7 @@ class DocumentConversions extends Notifier<Set<(String, DocumentConversion)>> {
     state = {...state, job};
     try {
       final repository = ref.read(documentsRepositoryProvider);
+      final origins = ref.read(documentOriginsRepositoryProvider);
       final name = conversion.outputName(file);
       final result = await switch (conversion) {
         DocumentConversion.docxToPdf => repository.import(
@@ -55,6 +57,7 @@ class DocumentConversions extends Notifier<Set<(String, DocumentConversion)>> {
         ),
         DocumentConversion.pdfToDocx => _exportDocx(file, name, repository),
       };
+      await origins.record(result.path, const DocumentOrigin.app());
       if (ref.mounted) await ref.read(documentsProvider.notifier).refresh();
       return result;
     } finally {

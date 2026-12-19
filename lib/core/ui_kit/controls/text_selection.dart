@@ -1,27 +1,105 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
+import '../primitives/capsule_surface.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
-class AppTextSelectionControls extends TextSelectionControls
-    with TextSelectionHandleControls {
-  static const _handleSize = 22.0;
+enum AppSelectionHandleKind { start, end }
+
+class AppSelectionHandle extends StatelessWidget {
+  const AppSelectionHandle({
+    required this.kind,
+    required this.lineHeight,
+    this.color,
+    this.width = dotSize,
+    super.key,
+  });
+
+  static const dotSize = 12.0;
+  static const stemWidth = 2.0;
+  static const _overlap = 1.5;
+
+  static double heightFor(double lineHeight) => lineHeight + dotSize - _overlap;
+
+  final AppSelectionHandleKind kind;
+  final double lineHeight;
+  final Color? color;
+  final double width;
 
   @override
-  Size getHandleSize(double textLineHeight) =>
-      const Size(_handleSize, _handleSize);
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: heightFor(lineHeight),
+    child: ColoredBox(
+      color: const Color(0x00000000),
+      child: CustomPaint(
+        painter: _StemPainter(
+          color: color ?? context.tokens.palette.ink,
+          dotOnTop: kind == AppSelectionHandleKind.start,
+        ),
+      ),
+    ),
+  );
+}
+
+class _StemPainter extends CustomPainter {
+  const _StemPainter({required this.color, required this.dotOnTop});
+
+  final Color color;
+  final bool dotOnTop;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const radius = AppSelectionHandle.dotSize / 2;
+    final paint = Paint()..color = color;
+    final center = size.width / 2;
+    final dotY = dotOnTop ? radius : size.height - radius;
+    canvas
+      ..drawCircle(Offset(center, dotY), radius, paint)
+      ..drawRect(
+        Rect.fromLTRB(
+          center - AppSelectionHandle.stemWidth / 2,
+          dotOnTop ? radius : 0,
+          center + AppSelectionHandle.stemWidth / 2,
+          dotOnTop ? size.height : size.height - radius,
+        ),
+        paint,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_StemPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.dotOnTop != dotOnTop;
+}
+
+class AppTextSelectionControls extends TextSelectionControls
+    with TextSelectionHandleControls {
+  static const _caretDot = 14.0;
+  static const _caretGap = 2.0;
+
+  @override
+  Size getHandleSize(double textLineHeight) => Size(
+    AppSelectionHandle.dotSize,
+    AppSelectionHandle.heightFor(textLineHeight),
+  );
 
   @override
   Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) =>
       switch (type) {
-        TextSelectionHandleType.left => const Offset(_handleSize, 0),
-        TextSelectionHandleType.right => Offset.zero,
-        TextSelectionHandleType.collapsed => const Offset(_handleSize / 2, -4),
+        TextSelectionHandleType.left => Offset(
+          AppSelectionHandle.dotSize / 2,
+          AppSelectionHandle.heightFor(textLineHeight),
+        ),
+        TextSelectionHandleType.right => Offset(
+          AppSelectionHandle.dotSize / 2,
+          textLineHeight,
+        ),
+        TextSelectionHandleType.collapsed => const Offset(
+          _caretDot / 2,
+          -_caretGap,
+        ),
       };
 
   @override
@@ -30,56 +108,25 @@ class AppTextSelectionControls extends TextSelectionControls
     TextSelectionHandleType type,
     double textLineHeight, [
     VoidCallback? onTap,
-  ]) => SizedBox.square(
-    dimension: _handleSize,
-    child: CustomPaint(
-      painter: _HandlePainter(color: context.tokens.palette.ink, type: type),
+  ]) => switch (type) {
+    TextSelectionHandleType.left => AppSelectionHandle(
+      kind: AppSelectionHandleKind.start,
+      lineHeight: textLineHeight,
     ),
-  );
-}
-
-class _HandlePainter extends CustomPainter {
-  const _HandlePainter({required this.color, required this.type});
-
-  final Color color;
-  final TextSelectionHandleType type;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final radius = size.width / 2;
-    final circle = Rect.fromCircle(
-      center: Offset(radius, radius),
-      radius: radius,
-    );
-    final corner = switch (type) {
-      TextSelectionHandleType.left => Rect.fromLTWH(radius, 0, radius, radius),
-      TextSelectionHandleType.right => Rect.fromLTWH(0, 0, radius, radius),
-      TextSelectionHandleType.collapsed => null,
-    };
-    if (corner == null) {
-      canvas
-        ..save()
-        ..translate(radius, radius)
-        ..rotate(math.pi / 4)
-        ..drawRect(
-          Rect.fromCenter(
-            center: Offset(-radius * 0.5, -radius * 0.5),
-            width: radius,
-            height: radius,
-          ),
-          paint,
-        )
-        ..restore();
-    } else {
-      canvas.drawRect(corner, paint);
-    }
-    canvas.drawOval(circle, paint);
-  }
-
-  @override
-  bool shouldRepaint(_HandlePainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.type != type;
+    TextSelectionHandleType.right => AppSelectionHandle(
+      kind: AppSelectionHandleKind.end,
+      lineHeight: textLineHeight,
+    ),
+    TextSelectionHandleType.collapsed => SizedBox.square(
+      dimension: _caretDot,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.tokens.palette.ink,
+          shape: BoxShape.circle,
+        ),
+      ),
+    ),
+  };
 }
 
 class AppTextContextMenu extends StatelessWidget {
@@ -96,6 +143,7 @@ class AppTextContextMenu extends StatelessWidget {
       );
 
   static const _gap = 8.0;
+  static const _itemHeight = 40.0;
 
   final TextSelectionToolbarAnchors anchors;
   final List<ContextMenuButtonItem> items;
@@ -144,36 +192,26 @@ class AppTextContextMenu extends StatelessWidget {
           anchorBelow:
               below - Offset(AppSpacing.sm, padding.top + AppSpacing.sm - _gap),
         ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: palette.ink,
-            borderRadius: AppRadii.sm,
-            boxShadow: tokens.elevation.pop,
-          ),
-          child: ClipRRect(
-            borderRadius: AppRadii.sm,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final item in visible)
-                  AppTappable(
-                    onPressed: item.onPressed,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        _label(l10n, item),
-                        style: AppTextStyles.label.copyWith(
-                          fontSize: 13,
-                          color: palette.onInk,
-                        ),
-                      ),
+        child: AppCapsuleSurface(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final item in visible)
+                AppTappable(
+                  onPressed: item.onPressed,
+                  child: Container(
+                    height: _itemHeight,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Text(
+                      _label(l10n, item),
+                      style: AppTextStyles.label.copyWith(color: palette.ink),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

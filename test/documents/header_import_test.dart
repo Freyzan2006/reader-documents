@@ -12,6 +12,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_origin.dart';
 import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
@@ -50,6 +51,8 @@ class _FakeFilePicker extends FilePickerPlatform
   _FakeFilePicker(this.path);
 
   final String path;
+  FileType? lastType;
+  List<String>? lastAllowedExtensions;
 
   @override
   Future<PlatformFile?> pickFile({
@@ -65,6 +68,8 @@ class _FakeFilePicker extends FilePickerPlatform
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
   }) async {
+    lastType = type;
+    lastAllowedExtensions = allowedExtensions;
     return _PickedFile('picked.docx', Uri.file(path));
   }
 }
@@ -76,6 +81,7 @@ class _ImportingDocumentsNotifier extends DocumentsNotifier {
   @override
   Future<DocumentFile> import(
     String sourcePath, {
+    required DocumentOrigin origin,
     bool consumeSource = false,
   }) async {
     return DocumentFile(
@@ -118,10 +124,45 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(AppIcons.plus));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppHeader),
+        matching: find.byIcon(AppIcons.plus),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(DocumentViewerScreen), findsOneWidget);
+  });
+
+  testWidgets('side menu can show all files as an import fallback', (
+    tester,
+  ) async {
+    final previousPicker = FilePickerPlatform.instance;
+    final picker = _FakeFilePicker('/tmp/picked.docx');
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = previousPicker);
+
+    await pumpTestApp(
+      tester,
+      const AppShell(),
+      wrapApp: (app) => ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(TestSettingsNotifier.new),
+          documentsProvider.overrideWith(_ImportingDocumentsNotifier.new),
+        ],
+        child: app,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(AppIcons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show all files'));
+    await tester.pumpAndSettle();
+
+    expect(picker.lastType, FileType.any);
+    expect(picker.lastAllowedExtensions, isNull);
   });
 
   testWidgets('sharing the same document again opens the viewer again', (

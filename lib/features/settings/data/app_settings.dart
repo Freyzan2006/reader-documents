@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/ui_kit/tokens/app_breakpoints.dart';
 import 'package:reader_documents/core/ui_kit/theme/graphics_mode.dart';
 import 'package:reader_documents/core/ui_kit/tokens/app_palette.dart';
+import 'package:reader_documents/core/ui_kit/tokens/app_radius.dart';
 import 'package:reader_documents/features/settings/data/app_language.dart';
 
 enum AppThemeMode { system, light, dark }
@@ -37,6 +38,7 @@ class AppSettings {
     this.documentsLayout = DocumentsLayout.auto,
     this.palette = AppPaletteFamily.monochrome,
     this.documentPreviews = DocumentPreviews.auto,
+    this.corners = AppCornerStyle.rounded,
   });
 
   static const defaults = AppSettings(
@@ -57,6 +59,7 @@ class AppSettings {
   final DocumentsLayout documentsLayout;
   final AppPaletteFamily palette;
   final DocumentPreviews documentPreviews;
+  final AppCornerStyle corners;
 
   Brightness resolveBrightness(Brightness platformBrightness) =>
       switch (themeMode) {
@@ -73,6 +76,7 @@ class AppSettings {
     DocumentsLayout? documentsLayout,
     AppPaletteFamily? palette,
     DocumentPreviews? documentPreviews,
+    AppCornerStyle? corners,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     language: language ?? this.language,
@@ -81,5 +85,6 @@ class AppSettings {
     documentsLayout: documentsLayout ?? this.documentsLayout,
     palette: palette ?? this.palette,
     documentPreviews: documentPreviews ?? this.documentPreviews,
+    corners: corners ?? this.corners,
   );
 }

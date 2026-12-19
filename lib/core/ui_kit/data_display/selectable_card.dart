@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../controls/checkbox.dart';
 import '../primitives/tappable.dart';
 import '../tokens/app_borders.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../theme/app_tokens.dart';
 
@@ -42,7 +41,7 @@ class AppSelectableCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: palette.sheet,
-            borderRadius: AppRadii.md,
+            borderRadius: context.tokens.radii.md,
             border: Border.all(
               color: selected ? palette.ink : palette.rule,
               width: selected ? AppBorderWidth.thick : AppBorderWidth.thin,

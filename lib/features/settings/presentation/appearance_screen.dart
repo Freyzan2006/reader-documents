@@ -6,6 +6,7 @@ import 'package:reader_documents/features/settings/data/app_settings.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import 'document_previews_settings_section.dart';
+import 'corners_settings_section.dart';
 import 'documents_view_settings_section.dart';
 import 'effects_settings_section.dart';
 import 'palette_settings_section.dart';
@@ -50,6 +51,13 @@ class AppearanceScreen extends ConsumerWidget {
                 child: PaletteSettingsSection(
                   palette: settings.palette,
                   onChanged: notifier.setPalette,
+                ),
+              ),
+              _AppearanceGroup(
+                label: l10n.cornersSectionTitle,
+                child: CornersSettingsSection(
+                  corners: settings.corners,
+                  onChanged: notifier.setCorners,
                 ),
               ),
               _AppearanceGroup(

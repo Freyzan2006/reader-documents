@@ -391,9 +391,9 @@ class _SplashFailure extends StatelessWidget {
           child: Container(
             height: _buttonHeight,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppSplash.ink,
-              borderRadius: AppRadii.sm,
+              borderRadius: context.tokens.radii.sm,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

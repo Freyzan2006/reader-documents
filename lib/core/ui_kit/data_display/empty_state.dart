@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -81,7 +80,7 @@ class _EmptyArt extends StatelessWidget {
     final icon = this.icon;
     BoxDecoration sheet(Color color) => BoxDecoration(
       color: color,
-      borderRadius: AppRadii.xs,
+      borderRadius: context.tokens.radii.xs,
       border: Border.all(color: palette.ruleStrong, width: 1.5),
     );
 

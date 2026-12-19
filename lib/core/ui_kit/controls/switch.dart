@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../data_display/text.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 
 class AppSwitch extends StatelessWidget {
   const AppSwitch({
@@ -44,7 +43,7 @@ class AppSwitch extends StatelessWidget {
               if (text != null) Flexible(child: AppText(text)),
               AppFocusRing(
                 visible: state.focused,
-                borderRadius: AppRadii.pill,
+                borderRadius: context.tokens.radii.pill,
                 child: AnimatedContainer(
                   duration: tokens.motion.quick,
                   curve: Curves.easeOut,
@@ -53,7 +52,7 @@ class AppSwitch extends StatelessWidget {
                   padding: const EdgeInsets.all(_inset),
                   decoration: BoxDecoration(
                     color: value ? palette.ink : palette.shadeStrong,
-                    borderRadius: AppRadii.pill,
+                    borderRadius: context.tokens.radii.pill,
                     border: value
                         ? null
                         : Border.all(
@@ -72,7 +71,7 @@ class AppSwitch extends StatelessWidget {
                       height: _thumb,
                       decoration: BoxDecoration(
                         color: value ? palette.onInk : palette.sheet,
-                        shape: BoxShape.circle,
+                        borderRadius: context.tokens.radii.pill,
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x3D000000),

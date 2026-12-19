@@ -6,9 +6,9 @@ enum DocumentHighlightColor { yellow, green, pink }
 
 extension DocumentHighlightColorValue on DocumentHighlightColor {
   Color get value => switch (this) {
-    DocumentHighlightColor.yellow => const Color(0xFFFFEB3B),
-    DocumentHighlightColor.green => const Color(0xFF69F0AE),
-    DocumentHighlightColor.pink => const Color(0xFFFF80AB),
+    DocumentHighlightColor.yellow => const Color(0xFFF2D45C),
+    DocumentHighlightColor.green => const Color(0xFF8ED1A5),
+    DocumentHighlightColor.pink => const Color(0xFFEFA3BD),
   };
 }
 

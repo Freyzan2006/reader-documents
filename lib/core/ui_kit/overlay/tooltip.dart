@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -70,7 +69,7 @@ class _AppTooltipState extends State<AppTooltip> {
               ),
               decoration: BoxDecoration(
                 color: palette.sheet,
-                borderRadius: AppRadii.sm,
+                borderRadius: context.tokens.radii.sm,
                 border: Border.all(color: palette.rule),
                 boxShadow: tokens.elevation.pop,
               ),

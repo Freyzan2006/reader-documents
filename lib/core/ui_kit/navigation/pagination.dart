@@ -4,7 +4,6 @@ import '../controls/icon_button.dart';
 import '../primitives/tappable.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 final class AppPageWindow {
@@ -132,7 +131,7 @@ class _PageButton extends StatelessWidget {
               : state.pressed
               ? palette.shade
               : const Color(0x00000000),
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
         ),
         child: Text(
           '${page + 1}',

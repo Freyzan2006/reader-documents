@@ -51,8 +51,8 @@ class DocumentSelectionHeader extends ConsumerWidget {
         ref: ref,
         file: file,
         confirmDelete: () => DocumentCommands.confirmDelete(context, file),
-        onDelete: () async {
-          await ref.read(documentsProvider.notifier).delete(file.path);
+        onDelete: (removal) async {
+          await DocumentCommands.remove(context, ref, removal);
           _clear(ref);
         },
       );

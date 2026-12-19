@@ -40,7 +40,6 @@
   "contextMenuHighlightYellow": "Highlight yellow",
   "contextMenuHighlightGreen": "Highlight green",
   "contextMenuHighlightPink": "Highlight pink",
-  "contextMenuRemoveShort": "Remove",
   "contextMenuTranslate": "Translate",
   "contextMenuAskAi": "AI",
   "contextMenuSearch": "Search",
@@ -84,10 +83,7 @@
   },
   "pdfMenuExportNotes": "Export notes",
   "exportNotesHighlightsSection": "Highlights",
-  "pdfMenuNotes": "Notes",
   "highlightsEmpty": "No highlights yet",
-  "pdfMenuWarmFilterOn": "Turn on warm filter",
-  "pdfMenuWarmFilterOff": "Turn off warm filter",
   "pageCountShort": "{count} pp",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
@@ -97,5 +93,61 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pageJumpOf": "of {count}",
+  "@pageJumpOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageJumpAction": "Go",
+  "pageJumpStart": "Start",
+  "pageJumpEnd": "End",
+  "pageJumpReturn": "Where you came from",
+  "pageReturnAction": "Back to page {page}",
+  "@pageReturnAction": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "pageReturnDismiss": "Hide",
+  "pdfMenuNavigator": "Navigation",
+  "pageJumpBrowse": "All pages",
+  "viewSheetTitle": "View",
+  "viewZoom": "Zoom",
+  "viewZoomHint": "Or pinch",
+  "viewWarmFilter": "Warm filter",
+  "viewWarmFilterHint": "Less blue light in the evening",
+  "viewRotateHint": "Turn the page 90°",
+  "documentInfoTitle": "About file",
+  "documentInfoFileName": "File name",
+  "documentInfoFormat": "Format",
+  "documentInfoSize": "Size",
+  "documentInfoModified": "Modified",
+  "documentInfoLocation": "Location",
+  "documentInfoCopyHint": "Tap to copy",
+  "menuFavoriteTile": "Favorite",
+  "menuFavoriteTileOn": "Favorited",
+  "menuAllPages": "All pages",
+  "menuConvertSubtitle": "To {formats}",
+  "@menuConvertSubtitle": {
+    "placeholders": {
+      "formats": {
+        "type": "String"
+      }
+    }
+  },
+  "menuNotesSubtitle": "Bookmarks and highlights: {count}",
+  "@menuNotesSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerMenuLabel": "Document actions"
 }

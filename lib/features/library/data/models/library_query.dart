@@ -1,15 +1,19 @@
 import 'library_book.dart';
 import 'library_format.dart';
 
+enum LibrarySearchField { all, author, title }
+
 /// What the user searches for. Empty [formats]/[apis] mean "any".
 class LibraryQuery {
   const LibraryQuery({
     this.text = '',
+    this.field = LibrarySearchField.all,
     this.formats = const {},
     this.apis = const {},
   });
 
   final String text;
+  final LibrarySearchField field;
   final Set<LibraryFormat> formats;
 
   /// Ids of the APIs to ask.
@@ -22,13 +26,24 @@ class LibraryQuery {
       formats.isEmpty ? LibraryFormat.values.toSet() : formats;
 
   LibraryQuery withText(String value) =>
-      LibraryQuery(text: value, formats: formats, apis: apis);
+      LibraryQuery(text: value, field: field, formats: formats, apis: apis);
 
-  LibraryQuery toggleFormat(LibraryFormat format) =>
-      LibraryQuery(text: text, formats: _toggle(formats, format), apis: apis);
+  LibraryQuery withField(LibrarySearchField value) =>
+      LibraryQuery(text: text, field: value, formats: formats, apis: apis);
 
-  LibraryQuery toggleApi(String api) =>
-      LibraryQuery(text: text, formats: formats, apis: _toggle(apis, api));
+  LibraryQuery toggleFormat(LibraryFormat format) => LibraryQuery(
+    text: text,
+    field: field,
+    formats: _toggle(formats, format),
+    apis: apis,
+  );
+
+  LibraryQuery toggleApi(String api) => LibraryQuery(
+    text: text,
+    field: field,
+    formats: formats,
+    apis: _toggle(apis, api),
+  );
 
   LibraryQuery clearFilters() => LibraryQuery(text: text);
 
@@ -36,12 +51,14 @@ class LibraryQuery {
   bool operator ==(Object other) =>
       other is LibraryQuery &&
       other.text == text &&
+      other.field == field &&
       _sameSet(other.formats, formats) &&
       _sameSet(other.apis, apis);
 
   @override
   int get hashCode => Object.hash(
     text,
+    field,
     Object.hashAllUnordered(formats),
     Object.hashAllUnordered(apis),
   );

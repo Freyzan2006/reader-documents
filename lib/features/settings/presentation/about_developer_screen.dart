@@ -35,7 +35,7 @@ class AboutDeveloperScreen extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 children: [
                   ClipRRect(
-                    borderRadius: AppRadii.lg,
+                    borderRadius: context.tokens.radii.lg,
                     child: Image.asset(
                       'assets/icon/developer_logo.jpg',
                       width: 72,
@@ -99,13 +99,6 @@ class DeveloperLink {
       icon: AppIcons.code,
       url: Uri.parse('https://github.com/morilogos/mdocuments'),
       value: 'repo',
-    ),
-    DeveloperLink(
-      title: l10n.developerPrivacyPolicy,
-      icon: AppIcons.shieldCheck,
-      url: Uri.parse(
-        'https://morilogos.github.io/mdocuments/privacy-policy.html',
-      ),
     ),
   ];
 

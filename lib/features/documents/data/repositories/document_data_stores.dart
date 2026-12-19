@@ -2,6 +2,7 @@ import 'package:reader_documents/core/storage/document_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bookmarks_repository.dart';
+import 'document_origins_repository.dart';
 import 'document_titles_repository.dart';
 import 'documents_repository.dart';
 import 'favorites_repository.dart';
@@ -17,6 +18,7 @@ import 'tags_repository.dart';
 /// skips the key migration.
 const List<DocumentScopedStore> documentDataStores = [
   BookmarksRepository(),
+  DocumentOriginsRepository(),
   DocumentTitlesRepository(),
   FavoritesRepository(),
   HighlightsRepository(),

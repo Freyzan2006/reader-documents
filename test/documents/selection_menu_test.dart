@@ -83,7 +83,7 @@ void main() {
         ),
       );
 
-  testWidgets('shows colors, copy and labelled external actions', (
+  testWidgets('shows colors, copy and external actions in one row', (
     tester,
   ) async {
     await pump(tester, _Selection());
@@ -97,12 +97,15 @@ void main() {
       'Copy',
       'Translate: opens Google Translate',
       'AI: opens ChatGPT',
-      'Search: opens Google',
       'More',
     ]) {
       expect(_button(label), findsOneWidget, reason: label);
     }
-    expect(find.text('Translate'), findsOneWidget);
+    expect(_button('Search: opens Google'), findsNothing);
+    expect(
+      tester.getCenter(_button('Copy')).dy,
+      tester.getCenter(_button('Highlight yellow')).dy,
+    );
     expect(_button('Select All'), findsNothing);
   });
 

@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import 'editable_text.dart';
 import 'icon_button.dart';
@@ -80,7 +79,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
       padding: const EdgeInsets.only(left: AppSpacing.lg, right: 2),
       decoration: BoxDecoration(
         color: palette.shade,
-        borderRadius: AppRadii.pill,
+        borderRadius: context.tokens.radii.pill,
       ),
       child: Row(
         spacing: AppSpacing.md,

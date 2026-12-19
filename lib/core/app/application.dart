@@ -44,6 +44,7 @@ class Application extends ConsumerWidget {
               device: device,
               platformReducesMotion: reduceMotion,
             ),
+            corners: settings.corners,
             reduceMotion: reduceMotion,
           ),
           child: AppToaster(child: child!),

@@ -10,6 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var playUpdates: PlayUpdatesBridge? = null
+    private var deviceDocuments: DeviceDocumentsBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -22,12 +23,21 @@ class MainActivity : FlutterActivity() {
             }
         ContinueReadingTileBridge.register(this, flutterEngine)
         playUpdates = PlayUpdatesBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        deviceDocuments = DeviceDocumentsBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         playUpdates?.dispose()
         playUpdates = null
+        deviceDocuments?.dispose()
+        deviceDocuments = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("Flutter delivers picker results through onActivityResult")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (deviceDocuments?.onActivityResult(requestCode, resultCode, data) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -203,6 +203,18 @@ class AppReveal extends StatelessWidget {
   }
 }
 
+class AppResize extends StatelessWidget {
+  const AppResize({required this.duration, required this.child, super.key});
+
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => duration == Duration.zero
+      ? child
+      : AnimatedSize(duration: duration, curve: AppMotion.curve, child: child);
+}
+
 class AppHero extends StatelessWidget {
   const AppHero({required this.tag, required this.child, super.key});
 

@@ -11,6 +11,11 @@ import '../helpers/test_app.dart';
 import 'library_fakes.dart';
 
 void main() {
+  Future<void> animateSheet(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   Future<FakeLibraryRepository> pump(
     WidgetTester tester,
     FakeLibraryRepository repository,
@@ -88,7 +93,7 @@ void main() {
     expect(find.text('PDF · 2.0 KB'), findsOneWidget);
   });
 
-  testWidgets('toggling a filter re-runs the current search', (tester) async {
+  testWidgets('applies several filter changes with one search', (tester) async {
     final repository = await pump(tester, FakeLibraryRepository());
 
     await tester.enterText(find.byType(EditableText), 'tolstoy');
@@ -96,12 +101,163 @@ void main() {
     await tester.pump();
     expect(find.text('Nothing found'), findsOneWidget);
 
-    await tester.tap(find.text('DjVu'));
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    await tester.tap(find.text('PDF').first);
+    await tester.tap(find.text('DOCX'));
+    expect(repository.searches, hasLength(1));
+    await tester.tap(find.text('Show results'));
+    await animateSheet(tester);
     await tester.pump();
 
     expect(
       repository.searches.last.query,
       const LibraryQuery(text: 'tolstoy', formats: {LibraryFormat.djvu}),
     );
+    expect(repository.searches, hasLength(2));
+  });
+
+  testWidgets('searches after typing and hides results for the old query', (
+    tester,
+  ) async {
+    final pages = <LibraryPage>[
+      const LibraryPage(
+        books: [
+          LibraryBook(
+            apiId: 'a',
+            id: 'chekhov',
+            title: 'Чехов: рассказы',
+            authors: ['Антон Чехов'],
+          ),
+        ],
+        exhaustedApis: {'a', 'b'},
+      ),
+    ];
+    final repository = await pump(tester, FakeLibraryRepository(pages: pages));
+
+    await tester.enterText(find.byType(EditableText), 'Чехов');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.text('Чехов: рассказы'), findsOneWidget);
+    expect(repository.searches.single.query.text, 'Чехов');
+
+    pages.clear();
+    await tester.enterText(find.byType(EditableText), 'Лем');
+    await tester.pump();
+    expect(find.text('Чехов: рассказы'), findsNothing);
+    expect(repository.searches.length, 1);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(repository.searches.last.query.text, 'Лем');
+    expect(find.text('Nothing found'), findsOneWidget);
+
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    await tester.tap(find.text('Author'));
+    await tester.tap(find.text('Show results'));
+    await animateSheet(tester);
+    await tester.pump();
+    expect(
+      repository.searches.last.query,
+      const LibraryQuery(text: 'Лем', field: LibrarySearchField.author),
+    );
+    expect(find.text('Nothing found'), findsOneWidget);
+  });
+
+  testWidgets('rapid typing sends only the final query', (tester) async {
+    final repository = await pump(tester, FakeLibraryRepository());
+    final input = find.byType(EditableText);
+
+    await tester.enterText(input, 'Л');
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.enterText(input, 'Ле');
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.enterText(input, 'Лем');
+    await tester.pump(const Duration(milliseconds: 599));
+    expect(repository.searches, isEmpty);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    expect(repository.searches, hasLength(1));
+    expect(repository.searches.single.query.text, 'Лем');
+  });
+
+  testWidgets('changing search field cancels the pending text request', (
+    tester,
+  ) async {
+    final repository = await pump(tester, FakeLibraryRepository());
+    await tester.enterText(find.byType(EditableText), 'Лем');
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    expect(repository.searches, isEmpty);
+    await tester.tap(find.text('Author'));
+    expect(repository.searches, isEmpty);
+    await tester.tap(find.text('Show results'));
+    await animateSheet(tester);
+    await tester.pump();
+
+    expect(repository.searches, hasLength(1));
+    expect(
+      repository.searches.single.query,
+      const LibraryQuery(text: 'Лем', field: LibrarySearchField.author),
+    );
+
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(repository.searches, hasLength(1));
+  });
+
+  testWidgets('dismiss discards draft filters and reset restores defaults', (
+    tester,
+  ) async {
+    final repository = await pump(tester, FakeLibraryRepository());
+    await tester.enterText(find.byType(EditableText), 'Лем');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    await tester.tap(find.text('Author'));
+    Navigator.of(tester.element(find.text('Author'))).pop();
+    await animateSheet(tester);
+    expect(repository.searches, hasLength(1));
+    expect(repository.searches.last.query.field, LibrarySearchField.all);
+
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    await tester.tap(find.text('Author'));
+    await tester.tap(find.text('Show results'));
+    await animateSheet(tester);
+    expect(repository.searches, hasLength(2));
+    expect(repository.searches.last.query.field, LibrarySearchField.author);
+
+    await tester.tap(find.text('Filters'));
+    await animateSheet(tester);
+    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('Show results'));
+    await animateSheet(tester);
+    expect(repository.searches, hasLength(3));
+    expect(repository.searches.last.query, const LibraryQuery(text: 'Лем'));
+  });
+
+  testWidgets('does not claim nothing was found when a source failed', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      FakeLibraryRepository(
+        pages: const [
+          LibraryPage(books: [], exhaustedApis: {'a', 'b'}, failedApis: {'b'}),
+        ],
+      ),
+    );
+
+    await tester.enterText(find.byType(EditableText), 'Лем');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Nothing found'), findsNothing);
+    expect(find.textContaining('Papers B did not respond'), findsOneWidget);
   });
 }

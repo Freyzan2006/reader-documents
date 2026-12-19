@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/tokens/app_palette.dart';
+import 'package:reader_documents/core/ui_kit/tokens/app_radius.dart';
 import 'package:reader_documents/features/settings/data/app_language.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 import 'package:reader_documents/features/settings/data/settings_repository.dart';
@@ -37,6 +38,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 
   Future<void> setDocumentPreviews(DocumentPreviews previews) =>
       _update((settings) => settings.copyWith(documentPreviews: previews));
+
+  Future<void> setCorners(AppCornerStyle corners) =>
+      _update((settings) => settings.copyWith(corners: corners));
 
   Future<void> _update(
     AppSettings Function(AppSettings current) transform,

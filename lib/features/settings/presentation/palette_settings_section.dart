@@ -91,7 +91,7 @@ class _PaletteCard extends StatelessWidget {
           duration: tokens.motion.quick,
           padding: const EdgeInsets.all(AppSpacing.md),
           foregroundDecoration: BoxDecoration(
-            borderRadius: AppRadii.md,
+            borderRadius: context.tokens.radii.md,
             border: Border.all(
               color: selected ? palette.ink : palette.rule,
               width: selected ? 2 : 1,
@@ -99,7 +99,7 @@ class _PaletteCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: palette.sheet,
-            borderRadius: AppRadii.md,
+            borderRadius: context.tokens.radii.md,
           ),
           child: Stack(
             children: [
@@ -157,7 +157,7 @@ class _Swatches extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: AppRadii.xs,
+                  borderRadius: context.tokens.radii.xs,
                   border: Border.all(color: rule),
                 ),
               ),

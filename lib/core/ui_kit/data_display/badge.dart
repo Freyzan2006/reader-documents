@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../primitives/frosted_surface.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_palette.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 enum AppBadgeVariant {
@@ -76,7 +75,7 @@ class AppBadge extends StatelessWidget {
       return IntrinsicWidth(
         child: AppFrostedSurface(
           color: fill,
-          borderRadius: AppRadii.xs,
+          borderRadius: context.tokens.radii.xs,
           child: label,
         ),
       );
@@ -85,7 +84,7 @@ class AppBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: AppRadii.xs,
+        borderRadius: context.tokens.radii.xs,
         border: variant == AppBadgeVariant.outline && custom == null
             ? Border.all(color: palette.ruleStrong)
             : null,

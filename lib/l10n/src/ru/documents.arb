@@ -16,12 +16,13 @@
   "documentsEmpty": "Пока нет документов",
   "documentsLoadError": "Не удалось загрузить документы",
   "importDocument": "Импортировать документ",
+  "showAllFiles": "Показать все файлы",
   "supportedDocumentFormats": "Поддерживаемые форматы",
   "formatExtensionCount": "{count, plural, one{{count} расширение} few{{count} расширения} many{{count} расширений} other{{count} расширения}}",
   "unsupportedDocumentFormat": "Формат файла не поддерживается",
   "viewerComingSoon": "Просмотр скоро появится",
   "deleteDocumentTitle": "Удалить документ?",
-  "deleteDocumentBody": "Файл \"{name}\" будет удалён без возможности восстановления.",
+  "deleteDocumentBody": "Файл \"{name}\" хранится только в приложении и будет удалён без возможности восстановления.",
   "renameDocumentTitle": "Переименовать документ",
   "renameDocumentHint": "Название документа",
   "addedToFavorites": "Добавлено в избранное",
@@ -55,7 +56,67 @@
       }
     }
   },
-  "deleteSelectedBody": "Выбранные документы будут удалены без возможности восстановления.",
+  "deleteSelectedBody": "Выбранные документы хранятся только в приложении и будут удалены без возможности восстановления.",
+  "removeAction": "Убрать",
+  "removeDocumentTitle": "Убрать из приложения?",
+  "removeDocumentBody": "Копия \"{name}\" в приложении будет удалена. Оригинал на устройстве останется.",
+  "@removeDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeUnknownDocumentBody": "\"{name}\" будет убран из приложения. Если вы импортировали его с устройства, оригинал останется там.",
+  "@removeUnknownDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDocumentEverywhereBody": "\"{name}\" будет удалён из приложения и с устройства. Это действие нельзя отменить.",
+  "@deleteDocumentEverywhereBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOriginalOption": "Также удалить оригинал с устройства",
+  "removeSelectedTitle": "Убрать документов из приложения: {count}?",
+  "@removeSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeSelectedBody": "Выбранные документы будут убраны из приложения. Оригиналы импортированных файлов останутся на устройстве.",
+  "deleteOriginalsOption": "Также удалить оригиналы с устройства ({count})",
+  "@deleteOriginalsOption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSelectedEverywhereBody": "Выбранные документы будут убраны из приложения, а оригиналы ({count}) — удалены с устройства. Это действие нельзя отменить.",
+  "@deleteSelectedEverywhereBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "originalsNotDeleted": "{count, plural, one{Не удалось удалить {count} оригинал с устройства} few{Не удалось удалить {count} оригинала с устройства} many{Не удалось удалить {count} оригиналов с устройства} other{Не удалось удалить {count} оригинала с устройства}}",
+  "@originalsNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "favoritesAddedCount": "Добавлено в избранное: {count}",
   "@favoritesAddedCount": {
     "placeholders": {
@@ -86,7 +147,9 @@
   "viewAsGrid": "Показать сеткой",
   "viewAsList": "Показать списком",
   "openingFile": "Открываю «{name}»…",
-  "favoritesEmptyHint": "Смахните документ вправо в списке или нажмите звёздочку в читалке — он появится здесь.",
+  "favoritesEmptyHint": "Выберите документы кнопкой ниже, нажмите звёздочку в читалке или смахните документ вправо в списке.",
+  "favoritesEmptyHintGrid": "Выберите документы кнопкой ниже, нажмите звёздочку в читалке или удерживайте документ в списке.",
+  "favoritesPickAction": "Выбрать документы",
   "openDocuments": "Открыть документы",
   "openedToday": "сегодня",
   "openedYesterday": "вчера",

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_shadows.dart';
 import 'edge.dart';
 
@@ -25,14 +24,14 @@ class SheetSurface extends StatelessWidget {
   final VoidCallback? onHandleExpand;
   final VoidCallback? onHandleTap;
 
-  BorderRadius? get _radius => switch (side) {
+  BorderRadius? _radius(BorderRadius corner) => switch (side) {
     AppEdge.bottom => BorderRadius.only(
-      topLeft: AppRadii.lg.topLeft,
-      topRight: AppRadii.lg.topRight,
+      topLeft: corner.topLeft,
+      topRight: corner.topRight,
     ),
     AppEdge.top => BorderRadius.only(
-      bottomLeft: AppRadii.lg.bottomLeft,
-      bottomRight: AppRadii.lg.bottomRight,
+      bottomLeft: corner.bottomLeft,
+      bottomRight: corner.bottomRight,
     ),
     AppEdge.left || AppEdge.right => null,
   };
@@ -44,7 +43,7 @@ class SheetSurface extends StatelessWidget {
     final surface = DecoratedBox(
       decoration: BoxDecoration(
         color: palette.sheet,
-        borderRadius: _radius,
+        borderRadius: _radius(tokens.radii.lg),
         border: switch (side) {
           AppEdge.left => Border(right: BorderSide(color: palette.rule)),
           AppEdge.right => Border(left: BorderSide(color: palette.rule)),
@@ -108,7 +107,7 @@ class _Handle extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.tokens.palette.ruleStrong,
-          borderRadius: AppRadii.pill,
+          borderRadius: context.tokens.radii.pill,
         ),
         child: const SizedBox(width: 36, height: 4),
       ),

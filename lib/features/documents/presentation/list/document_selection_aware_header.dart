@@ -15,6 +15,11 @@ class DocumentSelectionAwareHeader extends ConsumerWidget {
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 150),
+      layoutBuilder: (current, previous) => Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [...previous, ?current],
+      ),
       child: selecting
           ? const DocumentSelectionHeader(key: ValueKey('selection'))
           : KeyedSubtree(key: const ValueKey('normal'), child: normal),

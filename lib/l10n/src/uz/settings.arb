@@ -41,7 +41,6 @@
   "developerTelegram": "Telegram kanal",
   "developerInstagram": "Instagram",
   "developerGitHub": "GitHub",
-  "developerPrivacyPolicy": "Maxfiylik siyosati",
   "effectsSectionTitle": "Vizual effektlar",
   "effectsSectionHint": "Interfeys animatsiyalari va effektlari. «Unumdorlik» eski qurilmalarda ilovani tezroq va silliqroq qiladi.",
   "effectsQuality": "Sifat",
@@ -81,15 +80,13 @@
   "themeTitle": "Mavzu",
   "resetHintsTitle": "Maslahatlarni tiklash",
   "resetHintsHint": "Barcha maslahatlarni qayta ko‘rsatish",
-  "resetHintsAction": "Tiklash",
   "hintsResetToast": "Maslahatlar yana ko‘rsatiladi",
   "recentShortcutsHint": "Oxirgi ochilgan hujjatlarni ochish uchun ilova belgisini uzoq bosing",
-  "clearCacheTitle": "Keshni tozalash",
   "exportAllTitle": "Barcha hujjatlarni eksport qilish",
-  "exportAllHint": "Hujjatlar faqat shu ilovada saqlanadi va u bilan birga o'chiriladi. Nusxasini boshqa joyga saqlang.",
+  "exportAllHint": "Ilova o‘chirilsa ham nusxa qoladi",
   "exportAllAction": "Eksport",
   "exportAllEmptyToast": "Eksport qilish uchun hujjat yo'q",
-  "clearCacheHint": "Hujjatlar prevyusi, vaqtinchalik fayllar va Kutubxona qidiruv natijalari",
+  "clearCacheHint": "Prevyular, vaqtinchalik fayllar, qidiruv",
   "clearCacheAction": "Tozalash",
   "cacheClearedToast": "Kesh tozalandi · {size} bo'shatildi",
   "@cacheClearedToast": {
@@ -103,7 +100,27 @@
   "cacheClearedPlainToast": "Kesh tozalandi",
   "clearDocumentHistoryTitle": "Hujjatlar tarixini tozalash",
   "clearDocumentHistoryHint": "Oxirgi ochilgan hujjatlarni unutish",
-  "clearDocumentHistoryAction": "Tarixni tozalash",
   "documentHistoryClearedToast": "Hujjatlar tarixi tozalandi",
-  "documentHistoryAlreadyEmptyToast": "Hujjatlar tarixi allaqachon bo'sh"
+  "documentHistoryAlreadyEmptyToast": "Hujjatlar tarixi allaqachon bo'sh",
+  "monitoringTitle": "Monitoring",
+  "monitoringSubtitle": "Hujjatlar va kesh",
+  "monitoringEmpty": "Hali hujjatlar yoʻq, joy band emas",
+  "monitoringLoadError": "Band joyni hisoblab boʻlmadi",
+  "monitoringDocumentsCaption": "Hujjatlar",
+  "monitoringCopiesHint": "Ilovadagi nusxalar hisoblanadi. Qurilmadagi asl fayllar kirmaydi.",
+  "monitoringTotalSection": "Band joy",
+  "monitoringDocumentsRow": "Hujjatlar",
+  "monitoringCacheRow": "Kesh",
+  "monitoringTotalRow": "Jami",
+  "monitoringOtherFormats": "Boshqalar: {formats}",
+  "@monitoringOtherFormats": {
+    "placeholders": {
+      "formats": {
+        "type": "String"
+      }
+    }
+  },
+  "cornersSectionTitle": "Burchaklar",
+  "cornersRounded": "Yumaloq",
+  "cornersSharp": "Oʻtkir"
 }

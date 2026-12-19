@@ -32,7 +32,9 @@
   "aboutFormatsBody": "Supported formats include {formats}.",
   "@aboutFormatsBody": {
     "placeholders": {
-      "formats": { "type": "String" }
+      "formats": {
+        "type": "String"
+      }
     }
   },
   "aboutPerformanceTitle": "Built for speed",
@@ -46,7 +48,6 @@
   "developerTelegram": "Telegram channel",
   "developerInstagram": "Instagram",
   "developerGitHub": "GitHub",
-  "developerPrivacyPolicy": "Privacy policy",
   "effectsSectionTitle": "Visual effects",
   "effectsSectionHint": "Interface animations and effects. Performance makes the app faster and smoother on older devices.",
   "effectsQuality": "Quality",
@@ -93,15 +94,13 @@
   "themeTitle": "Theme",
   "resetHintsTitle": "Reset hints",
   "resetHintsHint": "Show all tips again",
-  "resetHintsAction": "Reset",
   "hintsResetToast": "Hints will be shown again",
   "recentShortcutsHint": "Long press the app icon to open your recent documents",
-  "clearCacheTitle": "Clear cache",
   "exportAllTitle": "Export all documents",
-  "exportAllHint": "Documents are kept only in this app and are deleted with it. Save a copy elsewhere.",
+  "exportAllHint": "A copy in case the app is removed",
   "exportAllAction": "Export",
   "exportAllEmptyToast": "No documents to export",
-  "clearCacheHint": "Document previews, temporary files and Library search results",
+  "clearCacheHint": "Previews, temporary files, search",
   "clearCacheAction": "Clear",
   "cacheClearedToast": "Cache cleared · {size} freed",
   "@cacheClearedToast": {
@@ -115,7 +114,6 @@
   "cacheClearedPlainToast": "Cache cleared",
   "clearDocumentHistoryTitle": "Clear document history",
   "clearDocumentHistoryHint": "Forget recently opened documents",
-  "clearDocumentHistoryAction": "Clear history",
   "documentHistoryClearedToast": "Document history cleared",
   "documentHistoryAlreadyEmptyToast": "Document history is already empty",
   "@languagesCount": {
@@ -124,5 +122,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "monitoringTitle": "Monitoring",
+  "monitoringSubtitle": "Documents and cache",
+  "monitoringEmpty": "No documents yet, so they take no space",
+  "monitoringLoadError": "Couldn't calculate the space used",
+  "monitoringDocumentsCaption": "Documents",
+  "monitoringCopiesHint": "Counts the copies kept in this app. Original files on your device are not included.",
+  "monitoringTotalSection": "Space used",
+  "monitoringDocumentsRow": "Documents",
+  "monitoringCacheRow": "Cache",
+  "monitoringTotalRow": "Total",
+  "monitoringOtherFormats": "Other: {formats}",
+  "@monitoringOtherFormats": {
+    "placeholders": {
+      "formats": {
+        "type": "String"
+      }
+    }
+  },
+  "cornersSectionTitle": "Corners",
+  "cornersRounded": "Rounded",
+  "cornersSharp": "Sharp"
 }

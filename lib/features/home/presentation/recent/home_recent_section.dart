@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/navigation/app_nav_tab.dart';
 import 'package:reader_documents/core/navigation/navigation_providers.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
-import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/presentation/actions/document_commands.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_compact_card.dart';
 import 'package:reader_documents/features/home/application/providers/home_recent_documents_provider.dart';
@@ -17,9 +16,8 @@ class HomeRecentSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mostRecent = ref.watch(mostRecentDocumentProvider).value;
     final older = ref.watch(homeOlderDocumentsProvider);
-    if (mostRecent != null && (older.value?.isEmpty ?? false)) {
+    if (older.value?.isEmpty ?? false) {
       return const SizedBox.shrink();
     }
 
@@ -30,26 +28,18 @@ class HomeRecentSection extends ConsumerWidget {
       onLink: () => ref.read(currentNavDestinationProvider.notifier).state =
           AppNavDestination.documents,
       child: older.when(
-        data: (files) => files.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: AppText(
-                  l10n.homeRecentEmpty,
-                  variant: AppTextVariant.caption,
+        data: (files) => HomeDocumentShelf(
+          children: [
+            for (final (index, file) in files.indexed)
+              AppEntrance(
+                index: index,
+                child: DocumentCompactCard(
+                  file: file,
+                  onTap: () => DocumentCommands.open(context, file),
                 ),
-              )
-            : HomeDocumentShelf(
-                children: [
-                  for (final (index, file) in files.indexed)
-                    AppEntrance(
-                      index: index,
-                      child: DocumentCompactCard(
-                        file: file,
-                        onTap: () => DocumentCommands.open(context, file),
-                      ),
-                    ),
-                ],
               ),
+          ],
+        ),
         loading: () => const HomeShelfSkeleton(),
         error: (error, _) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

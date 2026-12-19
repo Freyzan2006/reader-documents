@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../primitives/frosted_surface.dart';
 import '../theme/app_tokens.dart';
 import '../tokens/app_borders.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 
 enum AppCardVariant { standard, blur }
@@ -30,14 +29,14 @@ class AppCard extends StatelessWidget {
       AppCardVariant.standard => DecoratedBox(
         decoration: BoxDecoration(
           color: context.tokens.palette.sheet,
-          borderRadius: AppRadii.md,
+          borderRadius: context.tokens.radii.md,
           border: AppBorders.all(context),
         ),
         child: content,
       ),
       AppCardVariant.blur => AppFrostedSurface(
         color: context.tokens.palette.sheet,
-        borderRadius: AppRadii.md,
+        borderRadius: context.tokens.radii.md,
         border: AppBorders.all(context),
         child: content,
       ),

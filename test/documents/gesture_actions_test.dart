@@ -26,7 +26,7 @@ class _DocumentListScreen extends ConsumerWidget {
       child: PaginatedDocumentList(
         files: testDocuments,
         onOpen: (_) {},
-        confirmDelete: (_) async => false,
+        confirmDelete: (_) async => null,
         onDelete: (_) {},
         layout: DocumentsLayout.card,
       ),

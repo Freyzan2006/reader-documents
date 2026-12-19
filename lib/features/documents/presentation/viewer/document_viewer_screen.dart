@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_thumbnail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/controllers/document_page_trail.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_bookmarks_controller.dart';
 import 'package:reader_documents/features/documents/application/controllers/document_highlights_controller.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
@@ -16,6 +17,9 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../actions/document_bookmark_prompt.dart';
 import '../actions/document_notes_export.dart';
 import '../actions/document_page_capture.dart';
+import 'common/document_fast_scroller.dart';
+import 'common/document_page_jump_sheet.dart';
+import 'common/document_page_return.dart';
 import 'common/document_context_menu_content.dart';
 import 'common/document_notes.dart';
 import 'common/document_error_view.dart';
@@ -25,8 +29,11 @@ import 'common/document_password_prompt.dart';
 import 'common/document_reading_filter.dart';
 import 'common/document_viewer_header_overlay.dart';
 import 'common/document_viewer_search_bar.dart';
+import 'common/document_reading_strip.dart';
+import 'common/document_view_sheet.dart';
 import 'common/document_viewer_toolbar.dart';
 import 'common/document_viewer_bottom_bar.dart';
+import 'contract/trailed_viewer_controller.dart';
 import 'contract/document_text_selection.dart';
 import 'contract/document_viewer_controller.dart';
 import 'document_password_controller.dart';
@@ -44,6 +51,8 @@ class DocumentViewerScreen extends ConsumerStatefulWidget {
 }
 
 class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
+  static const _fastScrollBottomInset = 140.0;
+
   final _headerVisibility = HeaderVisibilityController();
   ReadingProgressController<int>? _pageProgress;
   ReadingProgressController<double>? _scrollProgress;
@@ -56,7 +65,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
   final _captureKey = GlobalKey();
 
-  DocumentViewerController? _viewerController;
+  final _trail = DocumentPageTrail();
+  final _scrollActivity = DocumentScrollActivity();
+  TrailedViewerController? _viewerController;
   // Early page events must not overwrite a legacy DOCX offset being migrated.
   bool _progressTrackingReady = true;
   bool _searchActive = false;
@@ -132,6 +143,8 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       ..removeListener(_onControllerChanged)
       ..dispose();
     _viewerController?.removeListener(_onControllerChanged);
+    _trail.dispose();
+    _scrollActivity.dispose();
     _highlights.dispose();
     _password
       ..removeListener(_onControllerChanged)
@@ -144,7 +157,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   void _handleViewerReady(DocumentViewerController controller) {
     _viewerController?.removeListener(_onControllerChanged);
     controller.addListener(_onControllerChanged);
-    setState(() => _viewerController = controller);
+    setState(
+      () => _viewerController = TrailedViewerController(controller, _trail),
+    );
     final pages = controller.pageNavigation;
     if (pages != null && pages.pageCount > 0) {
       _rememberPageCount(pages.pageCount);
@@ -181,6 +196,21 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
   void _handlePageChanged(int? page) {
     if (_progressTrackingReady) _pageProgress?.onPositionChanged(page);
+    _trail.onPageChanged(page);
+  }
+
+  void _openPageJump() {
+    final controller = _viewerController;
+    final pages = controller?.pageNavigation;
+    if (controller == null || pages == null) return;
+    DocumentPageJumpSheet.show(
+      context: context,
+      pages: pages,
+      bookmarks: _bookmarks.value,
+      returnPage: _trail.returnPage,
+      onReturn: controller.returnToPrevious,
+      onBrowsePages: () => _showNavigator(DocumentNavigatorTab.pages),
+    );
   }
 
   Future<void> _rememberPageCount(int count) async {
@@ -203,9 +233,30 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _headerVisibility.scheduleAutoHide();
   }
 
+  void _onMenuOpenChanged(bool open) {
+    if (!mounted) return;
+    if (open) {
+      _headerVisibility.beginInteraction();
+    } else {
+      _headerVisibility.endInteraction();
+    }
+  }
+
   void _rotate() => setState(() => _quarterTurns = _quarterTurns == 0 ? 1 : 0);
 
   void _toggleWarmFilter() => WarmFilterCommands.toggle(context, ref);
+
+  Future<void> _openViewSheet() async {
+    _headerVisibility.beginInteraction();
+    await DocumentViewSheet.show(
+      context: context,
+      controller: _viewerController,
+      rotated: _quarterTurns != 0,
+      onToggleWarmFilter: _toggleWarmFilter,
+      onRotate: _rotate,
+    );
+    _headerVisibility.endInteraction();
+  }
 
   Future<void> _captureScreenshot() =>
       DocumentPageCapture.capture(context, _captureKey, widget.file.name);
@@ -225,14 +276,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     }
   }
 
-  void _showNotes() {
+  void _showNavigator([DocumentNavigatorTab? tab]) {
     final pages = _viewerController?.pageNavigation;
     if (pages == null) return;
-    DocumentNotesSheet.show(
+    DocumentNavigatorSheet.show(
       context: context,
       controller: pages,
       bookmarks: _bookmarks,
       highlights: _highlights,
+      tab: tab,
     );
   }
 
@@ -315,6 +367,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final viewerController = _viewerController;
     final currentPage = viewerController?.pageNavigation?.currentPage;
+    final fastScrollPages = viewerController?.pageNavigation;
     final warmReadingFilter =
         ref.watch(settingsProvider).value?.warmReadingFilter ?? false;
 
@@ -332,30 +385,60 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                       key: _captureKey,
                       child: DocumentReadingFilter(
                         enabled: warmReadingFilter,
-                        child: KeyedSubtree(
-                          key: ValueKey(_quarterTurns),
-                          child: _buildContent(context, file),
+                        child: Listener(
+                          onPointerMove: (event) =>
+                              _scrollActivity.report(event.delta),
+                          child: KeyedSubtree(
+                            key: ValueKey(_quarterTurns),
+                            child: _buildContent(context, file),
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  if (!_searchActive &&
+                      !_password.isPrompting &&
+                      DocumentFastScroller.suits(fastScrollPages))
+                    Positioned(
+                      top: AppHeader.height + AppSpacing.sm,
+                      bottom: _fastScrollBottomInset,
+                      right: 0,
+                      width: DocumentFastScroller.width,
+                      child: SafeArea(
+                        left: false,
+                        right: false,
+                        child: DocumentFastScroller(
+                          pages: fastScrollPages!,
+                          activity: _scrollActivity,
+                        ),
+                      ),
+                    ),
                   DocumentViewerHeaderOverlay(
                     visible: _headerVisibility.visible,
                     topSafeArea: _quarterTurns == 0,
+                    onInteractionStart: _headerVisibility.beginInteraction,
+                    onInteractionEnd: _headerVisibility.endInteraction,
                     child: _searchActive
-                        ? DocumentViewerSearchBar(
-                            controller: _searchController,
-                            session: viewerController?.search,
-                            onClose: _closeSearch,
+                        ? AppCapsuleSurface(
+                            child: DocumentViewerSearchBar(
+                              controller: _searchController,
+                              session: viewerController?.search,
+                              onClose: _closeSearch,
+                            ),
                           )
                         : DocumentViewerToolbar(
                             file: file,
                             title: title,
                             viewerController: viewerController,
                             onSearch: _openSearch,
-                            onRotate: _rotate,
                             onScreenshot: _captureScreenshot,
-                            onShowNotes: _showNotes,
+                            isBookmarked:
+                                currentPage != null &&
+                                _bookmarks.isBookmarked(currentPage),
+                            onToggleBookmark: _toggleBookmark,
+                            onShowPages: () =>
+                                _showNavigator(DocumentNavigatorTab.pages),
+                            onMenuOpenChanged: _onMenuOpenChanged,
                             onExportNotes:
                                 DocumentNotesExport.hasContent(
                                   _bookmarks.value,
@@ -363,21 +446,41 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                                 )
                                 ? () => _exportNotes(title)
                                 : null,
+                            notesCount:
+                                _bookmarks.value.length +
+                                _highlights.value.length,
                           ),
                   ),
+                  if (viewerController != null &&
+                      !_password.isPrompting &&
+                      !_searchActive)
+                    DocumentReadingStrip(
+                      controller: viewerController,
+                      visible: !_headerVisibility.visible,
+                      onTap: _headerVisibility.toggle,
+                    ),
                   if (!_password.isPrompting && !_searchActive)
                     DocumentViewerHeaderOverlay(
                       visible: _headerVisibility.visible,
                       topSafeArea: _quarterTurns == 0,
                       edge: DocumentViewerBarEdge.bottom,
+                      onInteractionStart: _headerVisibility.beginInteraction,
+                      onInteractionEnd: _headerVisibility.endInteraction,
                       child: DocumentViewerBottomBar(
                         controller: viewerController,
-                        isBookmarked:
-                            currentPage != null &&
-                            _bookmarks.isBookmarked(currentPage),
-                        onToggleBookmark: _toggleBookmark,
-                        warmFilterEnabled: warmReadingFilter,
-                        onToggleWarmFilter: _toggleWarmFilter,
+                        onOpenNavigator: _showNavigator,
+                        onOpenView: _openViewSheet,
+                        onOpenPageJump: _openPageJump,
+                        bookmarkPages: [
+                          for (final bookmark in _bookmarks.value)
+                            bookmark.pageNumber,
+                        ],
+                        pageReturn: viewerController == null
+                            ? null
+                            : DocumentPageReturn(
+                                trail: _trail,
+                                onReturn: viewerController.returnToPrevious,
+                              ),
                       ),
                     ),
                 ],

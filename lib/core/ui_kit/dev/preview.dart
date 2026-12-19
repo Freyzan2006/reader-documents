@@ -101,7 +101,7 @@ class _Swatch extends StatelessWidget {
       DecoratedBox(
         decoration: BoxDecoration(
           color: color,
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
           border: AppBorders.all(context),
         ),
         child: const SizedBox(width: 48, height: 48),
@@ -169,10 +169,10 @@ class _TokensSection extends StatelessWidget {
       AppRow(
         children: [
           for (final (label, radius) in [
-            ('sm', AppRadii.sm),
-            ('md', AppRadii.md),
-            ('lg', AppRadii.lg),
-            ('pill', AppRadii.pill),
+            ('sm', context.tokens.radii.sm),
+            ('md', context.tokens.radii.md),
+            ('lg', context.tokens.radii.lg),
+            ('pill', context.tokens.radii.pill),
           ])
             Column(
               spacing: AppSpacing.xs,
@@ -585,13 +585,12 @@ class _NavigationSection extends StatelessWidget {
       DecoratedBox(
         decoration: BoxDecoration(
           border: AppBorders.all(context),
-          borderRadius: AppRadii.md,
+          borderRadius: context.tokens.radii.md,
         ),
         child: AppHeader(
           title: 'ChatGPT',
           onMenuTap: () {},
-          actionLabel: 'Sign in',
-          onActionTap: () {},
+          actions: [AppIconButton(icon: AppIcons.plus, onPressed: () {})],
         ),
       ),
       const AppText(
@@ -695,7 +694,7 @@ class _PrimitivesSection extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 border: AppBorders.all(context),
-                borderRadius: AppRadii.sm,
+                borderRadius: context.tokens.radii.sm,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -711,7 +710,7 @@ class _PrimitivesSection extends StatelessWidget {
       SizedBox(
         height: 140,
         child: ClipRRect(
-          borderRadius: AppRadii.sm,
+          borderRadius: context.tokens.radii.sm,
           child: AppZoomable(
             child: DecoratedBox(
               decoration: BoxDecoration(color: context.tokens.palette.sheet),
@@ -732,7 +731,7 @@ class _PrimitivesSection extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   border: AppBorders.all(context),
-                  borderRadius: AppRadii.sm,
+                  borderRadius: context.tokens.radii.sm,
                 ),
                 child: AppCenter(child: AppText(label)),
               ),

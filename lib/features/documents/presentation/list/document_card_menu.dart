@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/document_conversion.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/document_removal.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
@@ -17,8 +18,8 @@ abstract final class DocumentCardMenu {
     required BuildContext context,
     required WidgetRef ref,
     required DocumentFile file,
-    required Future<bool> Function() confirmDelete,
-    required VoidCallback onDelete,
+    required Future<DocumentRemoval?> Function() confirmDelete,
+    required ValueChanged<DocumentRemoval> onDelete,
     VoidCallback? onSelectMultiple,
   }) => AppSheet.showContent<void>(
     context: context,
@@ -46,8 +47,8 @@ class _DocumentCardMenuView extends ConsumerWidget {
   final BuildContext actionContext;
   final DocumentFile file;
   final ScrollController scrollController;
-  final Future<bool> Function() confirmDelete;
-  final VoidCallback onDelete;
+  final Future<DocumentRemoval?> Function() confirmDelete;
+  final ValueChanged<DocumentRemoval> onDelete;
   final VoidCallback? onSelectMultiple;
 
   @override
@@ -163,7 +164,8 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     leading: AppIcons.trash,
                     destructive: true,
                     onTap: () => closeAnd(() async {
-                      if (await confirmDelete()) onDelete();
+                      final removal = await confirmDelete();
+                      if (removal != null) onDelete(removal);
                     }),
                   ),
                 ],

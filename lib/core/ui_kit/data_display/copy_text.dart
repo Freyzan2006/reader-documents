@@ -8,6 +8,18 @@ import '../tokens/app_icons.dart';
 import '../tokens/app_spacing.dart';
 import 'text.dart';
 
+abstract final class AppClipboard {
+  static Future<void> copy(
+    BuildContext context,
+    String text, {
+    required String message,
+  }) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
+    AppToast.show(context: context, title: Text(message));
+  }
+}
+
 class AppCopyText extends StatelessWidget {
   const AppCopyText(
     this.text, {
@@ -28,15 +40,9 @@ class AppCopyText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!context.mounted) return;
-    AppToast.show(context: context, title: Text(copiedMessage));
-  }
-
   @override
   Widget build(BuildContext context) => AppTappable(
-    onPressed: () => _copy(context),
+    onPressed: () => AppClipboard.copy(context, text, message: copiedMessage),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,

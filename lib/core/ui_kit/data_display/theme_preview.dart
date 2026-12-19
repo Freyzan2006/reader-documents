@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/app_tokens.dart';
 import '../tokens/app_palette.dart';
-import '../tokens/app_radius.dart';
 
 class AppThemePreview extends StatelessWidget {
   const AppThemePreview({required this.brightnesses, super.key});
@@ -11,11 +10,11 @@ class AppThemePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: AppRadii.sm,
+    borderRadius: context.tokens.radii.sm,
     child: DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: AppRadii.sm,
+        borderRadius: context.tokens.radii.sm,
         border: Border.all(color: context.tokens.palette.rule),
       ),
       child: switch (brightnesses) {

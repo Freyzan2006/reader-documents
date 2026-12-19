@@ -23,17 +23,20 @@
   "documentsEmpty": "No documents yet",
   "documentsLoadError": "Could not load documents",
   "importDocument": "Import document",
+  "showAllFiles": "Show all files",
   "supportedDocumentFormats": "Supported formats",
   "formatExtensionCount": "{count, plural, one{{count} extension} other{{count} extensions}}",
   "@formatExtensionCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "unsupportedDocumentFormat": "Unsupported file format",
   "viewerComingSoon": "Viewer coming soon",
   "deleteDocumentTitle": "Delete document?",
-  "deleteDocumentBody": "This will permanently delete \"{name}\".",
+  "deleteDocumentBody": "\"{name}\" is stored only in this app and will be permanently deleted.",
   "@deleteDocumentBody": {
     "placeholders": {
       "name": {
@@ -74,7 +77,67 @@
       }
     }
   },
-  "deleteSelectedBody": "Selected documents will be permanently deleted.",
+  "deleteSelectedBody": "Selected documents are stored only in this app and will be permanently deleted.",
+  "removeAction": "Remove",
+  "removeDocumentTitle": "Remove from app?",
+  "removeDocumentBody": "The copy of \"{name}\" in this app will be deleted. The original file on your device stays.",
+  "@removeDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeUnknownDocumentBody": "\"{name}\" will be removed from this app. If you imported it from your device, the original file stays there.",
+  "@removeUnknownDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDocumentEverywhereBody": "\"{name}\" will be deleted from this app and from your device. This can't be undone.",
+  "@deleteDocumentEverywhereBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOriginalOption": "Also delete the original from this device",
+  "removeSelectedTitle": "Remove {count} documents from app?",
+  "@removeSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeSelectedBody": "Selected documents will be removed from this app. Original files of imported documents stay on your device.",
+  "deleteOriginalsOption": "Also delete originals from this device ({count})",
+  "@deleteOriginalsOption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSelectedEverywhereBody": "Selected documents will be removed from this app, and {count} original files will be deleted from your device. This can't be undone.",
+  "@deleteSelectedEverywhereBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "originalsNotDeleted": "{count, plural, one{Couldn't delete the original file from the device} other{Couldn't delete {count} original files from the device}}",
+  "@originalsNotDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "favoritesAddedCount": "Added {count} to favorites",
   "@favoritesAddedCount": {
     "placeholders": {
@@ -112,7 +175,9 @@
       }
     }
   },
-  "favoritesEmptyHint": "Swipe a document right in the list or tap the star in the reader — it will show up here.",
+  "favoritesEmptyHint": "Choose documents below, tap the star in the reader, or swipe a document right in the list.",
+  "favoritesEmptyHintGrid": "Choose documents below, tap the star in the reader, or press and hold a document in the list.",
+  "favoritesPickAction": "Choose documents",
   "openDocuments": "Open documents",
   "openedToday": "today",
   "openedYesterday": "yesterday",
